@@ -770,6 +770,15 @@ nav .tab{flex:1 1 auto;text-align:center}
       <p id="todayDate">Loading today…</p>
       <p>Do <strong>all 4</strong> today and you earn <strong>50 cents</strong>. Cash is <strong>paid weekly on Sunday</strong> — a perfect week is <strong>$3.50</strong>. Miss one item and today earns $0, so finish the list!</p>
     </div>
+    <div class="panel" style="margin-top:0">
+      <h3>Probability difficulty</h3>
+      <div class="labtabs" role="group" aria-label="Probability difficulty">
+        <button class="tab" type="button" data-prob-difficulty="easy" aria-selected="false">Easy</button>
+        <button class="tab" type="button" data-prob-difficulty="normal" aria-selected="true">Normal</button>
+        <button class="tab" type="button" data-prob-difficulty="hard" aria-selected="false">Hard</button>
+      </div>
+      <p class="probDifficultyNote" style="color:var(--muted);font-weight:800;line-height:1.5;margin:8px 0 0">Normal: balanced 10 questions across vault, bars, beam and floor.</p>
+    </div>
     <div class="progress" role="progressbar" aria-label="Today's checklist progress" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0" id="todayProgressBar"><i id="todayProgressFill"></i></div>
     <div class="checklist" id="todayChecklist"></div>
     <div class="todaystatus" id="todayStatus" role="status" aria-live="polite"></div>
@@ -899,7 +908,7 @@ nav .tab{flex:1 1 auto;text-align:center}
             <button class="tab" type="button" data-prob-difficulty="normal" aria-selected="true">Normal</button>
             <button class="tab" type="button" data-prob-difficulty="hard" aria-selected="false">Hard</button>
           </div>
-          <p id="probDifficultyNote" style="color:var(--muted);font-weight:800;line-height:1.5;margin:8px 0 0">Normal: balanced 10 questions across vault, bars, beam and floor.</p>
+          <p class="probDifficultyNote" style="color:var(--muted);font-weight:800;line-height:1.5;margin:8px 0 0">Normal: balanced 10 questions across vault, bars, beam and floor.</p>
           <div class="hero-actions">
             <button class="bigbtn" id="startBtn">Start today's game</button>
             <button class="ghostbtn" id="shopJumpBtn">Wishlist</button>
@@ -5714,12 +5723,11 @@ function renderProbDifficulty(){
       renderProbDifficulty();
     };
   });
-  var note=$("probDifficultyNote");
-  if(note)note.textContent=level==="easy"
+  document.querySelectorAll(".probDifficultyNote").forEach(function(note){note.textContent=level==="easy"
     ?"Easy: more vault/bars basics, fewer beam/floor combination questions. Still 10 questions and finishing counts the same."
     :level==="hard"
       ?"Hard: fewer basics, more beam counting and floor-final combinations. Still 10 questions and finishing counts the same."
-      :"Normal: balanced 10 questions across vault, bars, beam and floor.";
+      :"Normal: balanced 10 questions across vault, bars, beam and floor.";});
 }
 function buildLevelQuestions(lv){
   /* Pool = hand-written questions for this apparatus + fresh
