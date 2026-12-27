@@ -826,6 +826,21 @@ nav .tab{flex:1 1 auto;text-align:center}
       <p id="drillsNextTheme"></p>
       <p>Every day is <strong>at-home drills</strong> — even on practice days. Each day is a lighter mix of <strong>4 drills</strong>: 1 conditioning, 1 flexibility, 1 form and 1 skill drill from this month’s challenge. Preset only, nothing to type. Tick each one as you finish it — <strong>all 4 done</strong> ticks off drills on today's 50¢ checklist.</p>
     </div>
+    <div class="panel" id="monthlyChallengePanel">
+      <h3 id="monthlyChallengeTitle">Monthly challenge progress</h3>
+      <p id="monthlyChallengeProgress">Loading progress…</p>
+      <div style="height:16px;background:var(--card2);border:2px solid var(--line);border-radius:999px;overflow:hidden;margin:10px 0">
+        <div id="monthlyChallengeBar" style="height:100%;width:0%;background:var(--teal);border-radius:999px"></div>
+      </div>
+      <p id="monthlyChallengeBadge" style="font-weight:900"></p>
+      <p style="font-weight:900;margin:14px 0 8px">Today’s drill level</p>
+      <div class="labtabs" role="group" aria-label="Drill difficulty">
+        <button class="tab" type="button" data-drill-difficulty="easier" aria-selected="false">Easier</button>
+        <button class="tab" type="button" data-drill-difficulty="normal" aria-selected="true">Normal</button>
+        <button class="tab" type="button" data-drill-difficulty="harder" aria-selected="false">Harder</button>
+      </div>
+      <p id="drillDifficultyNote" style="color:var(--muted);font-weight:800;line-height:1.5"></p>
+    </div>
     <div class="checklist" id="drillsToday"></div>
     <div class="todaystatus" id="drillsStatus" role="status" aria-live="polite"></div>
     <p class="hero-note">Clear a space on carpet or a mat, use a wall and a floor/beam line (tape or a straight edge on the floor), and keep a grown-up nearby for handstands. No tumbling, beam or bars at home — stop anything that hurts and tell a grown-up.</p>
@@ -3009,6 +3024,53 @@ function lighterDose(dose){
   return out;
 }
 
+
+var DRILL_DIFFICULTY_KEY="radhika-drill-difficulty-v1";
+function drillDifficultyMap(){
+  try{
+    var parsed=JSON.parse(window.localStorage.getItem(DRILL_DIFFICULTY_KEY)||"{}");
+    return parsed&&typeof parsed==="object"?parsed:{};
+  }catch(e){return{};}
+}
+function drillDifficultyForDate(d){
+  var key=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+  var level=drillDifficultyMap()[key];
+  return level==="easier"||level==="harder"?level:"normal";
+}
+function setDrillDifficulty(level){
+  var now=new Date();
+  var key=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
+  var map=drillDifficultyMap();
+  if(level==="normal")delete map[key];else map[key]=level;
+  try{window.localStorage.setItem(DRILL_DIFFICULTY_KEY,JSON.stringify(map));}catch(e){}
+}
+function scaleDose(dose,level){
+  if(level==="normal")return dose;
+  var factor=level==="easier"?0.65:1.35;
+  return String(dose).replace(/\d+/g,function(n,offset,str){
+    var value=+n;
+    /* Keep shape counts like "15 sec each shape" from becoming silly,
+       but scale sets, reps and holds. */
+    var scaled=Math.max(1,Math.round(value*factor));
+    if(level==="easier"&&value>1)scaled=Math.min(scaled,value-1);
+    if(level==="harder")scaled=Math.max(scaled,value+1);
+    return String(scaled);
+  });
+}
+function monthlyChallengeProgress(refDate){
+  var now=refDate||new Date();
+  var year=now.getFullYear(),month=now.getMonth();
+  var daysInMonth=new Date(year,month+1,0).getDate();
+  var done=0;
+  for(var day=1;day<=daysInMonth;day++){
+    var key=year+"-"+String(month+1).padStart(2,"0")+"-"+String(day).padStart(2,"0");
+    var rec=cashState.days[key];
+    if(rec&&Array.isArray(rec.drills)&&rec.drills.slice(0,4).filter(Boolean).length===4)done++;
+  }
+  return{done:done,daysInMonth:daysInMonth,goal:20,badge:done>=20,
+    percent:Math.min(100,Math.round(done/20*100))};
+}
+
 function drillDayInfo(d){
   var anchor=new Date(2026,11,21); /* a Monday */
   var day=new Date(d.getFullYear(),d.getMonth(),d.getDate());
@@ -3031,7 +3093,7 @@ function drillsForDate(d){
       var pool=DRILL_BANK[cat.id].slice(info.focus*14,info.focus*14+14);
       dr=pool[(cat.offset+info.cycle*7+info.dow)%14];
     }
-    var dose=lighterDose(dr.dose);
+    var dose=scaleDose(lighterDose(dr.dose),drillDifficultyForDate(d));
     return{category:cat.id,categoryLabel:cat.label,title:dr.title,
       dose:dose,how:dr.how,easier:dr.easier,harder:dr.harder,
       detail:dose+" — "+dr.how};
@@ -3498,8 +3560,14 @@ function toggleBrush(which,checked){
 }
 function toggleDrill(index,checked){
   var was=dayQualifies(dayRecord(todayKey()));
+  var beforeProgress=monthlyChallengeProgress(new Date());
   dayRecord(todayKey()).drills[index]=checked;
   afterDayChange(was);
+  var afterProgress=monthlyChallengeProgress(new Date());
+  if(!beforeProgress.badge&&afterProgress.badge){
+    confetti();celebrationBurst();
+    toast("★ <b>Monthly challenge badge earned!</b> You finished "+afterProgress.goal+" full drill days this month.");
+  }
 }
 
 /* ---- wishlist: starts empty, Radhika builds it herself ----
@@ -5202,6 +5270,24 @@ function renderDrills(){
   var todays=drillsForDate(now);
   if($("drillsTheme"))$("drillsTheme").textContent=theme.name+" · "+fmtDay(now)+" · At-home drills"+(isPracticeDay(now)?" · practice day too — home drills still count":"");
   if($("drillsNextTheme"))$("drillsNextTheme").textContent="Monthly challenge: work on a few similar skills all month, rotating related drills each day with lighter reps. Next month is "+monthlyChallengeForDate(new Date(now.getFullYear(),now.getMonth()+1,1)).name+". Practice is Mon / Wed / Fri / Sun — at-home drills happen every day, practice days included.";
+  var progress=monthlyChallengeProgress(now);
+  var level=drillDifficultyForDate(now);
+  if($("monthlyChallengeTitle"))$("monthlyChallengeTitle").textContent=theme.name+" — progress";
+  if($("monthlyChallengeProgress"))$("monthlyChallengeProgress").innerHTML="<b>"+progress.done+" drill days done</b> this month · badge goal: <b>"+progress.goal+" days</b> · "+progress.daysInMonth+" days in the month";
+  if($("monthlyChallengeBar"))$("monthlyChallengeBar").style.width=progress.percent+"%";
+  if($("monthlyChallengeBadge"))$("monthlyChallengeBadge").textContent=progress.badge
+    ?"★ Monthly challenge badge earned! Amazing work."
+    :"★ "+(progress.goal-progress.done)+" more full drill days to earn this month’s badge.";
+  if($("drillDifficultyNote"))$("drillDifficultyNote").textContent=level==="easier"
+    ?"Easier is on for today: fewer reps and shorter holds. It still counts the same."
+    :level==="harder"
+      ?"Harder is on for today: extra reps and longer holds. Stop anything that hurts."
+      :"Normal level: the lighter monthly-challenge plan. Tap Easier or Harder to change today only.";
+  document.querySelectorAll("[data-drill-difficulty]").forEach(function(b){
+    var selected=b.getAttribute("data-drill-difficulty")===level;
+    b.setAttribute("aria-selected",selected?"true":"false");
+    b.onclick=function(){setDrillDifficulty(b.getAttribute("data-drill-difficulty"));renderDrills();};
+  });
   var el=$("drillsToday");
   if(el){
     el.innerHTML=todays.map(function(dr,i){
