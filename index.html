@@ -817,7 +817,7 @@ nav .tab{flex:1 1 auto;text-align:center}
       <h3 style="margin-top:20px">Badge shelf</h3>
       <div id="collectibleBadges" class="badgeshelf"></div>
       <h3 style="margin-top:20px">Goal countdown</h3>
-      <p id="goalCountdown" style="color:var(--muted);font-weight:800;line-height:1.6"></p>
+      <div id="goalCountdown"></div>
     </div>
     <div class="panel">
       <h3>Your savings jars</h3>
@@ -5356,18 +5356,28 @@ function renderFunPanel(){
   var goalEl=$("goalCountdown");
   if(goalEl){
     var items=loadWishlist(),saved=savedAvailableCents(),gift=giftCardsTotalCents();
-    var candidates=items.map(function(r){
+    var goals=items.map(function(r){
       var have=r.payWith==="gift"?gift:saved;
-      return{name:r.name,left:Math.max(0,r.priceCents-have),price:r.priceCents};
+      return{name:r.name,have:Math.min(have,r.priceCents),price:r.priceCents,left:Math.max(0,r.priceCents-have),kind:r.payWith==="gift"?"gift cards":"cash saved"};
     }).sort(function(a,b){return a.left-b.left;});
-    var jarGoals=loadJars().jars.filter(function(j){return j.goalCents;}).map(function(j){
-      return{name:j.name+" jar",left:Math.max(0,j.goalCents-j.amountCents),price:j.goalCents};
-    }).sort(function(a,b){return a.left-b.left;});
-    var goal=candidates[0]||jarGoals[0];
-    goalEl.innerHTML=goal
-      ?(goal.left<=0?"<b>"+escHTML(goal.name)+"</b> is covered — you can buy it or keep saving!"
-        :"<b>"+escHTML(goal.name)+"</b>: "+money(goal.left)+" to go · about <b>"+Math.ceil(goal.left/50)+" perfect days</b> at 50¢/day.")
-      :"Add a wishlist item or a jar goal and your countdown will show here.";
+    if(!goals.length){
+      goalEl.innerHTML='<p style="color:var(--muted);font-weight:800;line-height:1.6">Add wishlist items and each one will get its own countdown ring here.</p>';
+    }else{
+      goalEl.innerHTML='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px">'+goals.map(function(g){
+        var pct=g.price>0?Math.min(100,Math.round(g.have/g.price*100)):100;
+        var circumference=2*Math.PI*34;
+        var offset=circumference*(1-pct/100);
+        var days=Math.ceil(g.left/50);
+        return '<div style="text-align:center;background:var(--card2);border:2px solid var(--line);border-radius:20px;padding:16px 10px">'+
+          '<svg width="92" height="92" viewBox="0 0 92 92" role="img" aria-label="'+escHTML(g.name)+' '+pct+' percent saved">'+
+          '<circle cx="46" cy="46" r="34" fill="none" stroke="var(--line)" stroke-width="10"/>'+
+          '<circle cx="46" cy="46" r="34" fill="none" stroke="var(--teal)" stroke-width="10" stroke-linecap="round" stroke-dasharray="'+circumference.toFixed(1)+'" stroke-dashoffset="'+offset.toFixed(1)+'" transform="rotate(-90 46 46)"/>'+
+          '<text x="46" y="51" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="20" font-weight="700" fill="var(--ink)">'+pct+'%</text></svg>'+
+          '<div style="font-weight:900;line-height:1.3">'+escHTML(g.name)+'</div>'+
+          '<div style="color:var(--muted);font-weight:800;font-size:14px;line-height:1.5">'+money(g.have)+' of '+money(g.price)+' '+escHTML(g.kind)+'<br>'+
+          (g.left<=0?'<b>Covered now!</b>':money(g.left)+' to go · about <b>'+days+' perfect day'+(days===1?'':'s')+'</b>')+'</div></div>';
+      }).join("")+'</div>';
+    }
   }
   document.querySelectorAll("[data-drill-timer]").forEach(function(b){
     b.onclick=function(){
