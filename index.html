@@ -874,11 +874,11 @@ nav .tab{flex:1 1 auto;text-align:center}
     <div class="panel">
       <h3 style="margin-top:20px">Mini-game arcade</h3>
       <p style="color:var(--muted);font-weight:800;line-height:1.55">Fun breaks only — arcade games do not earn money and do not change your 50¢ checklist.</p>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px">
-        <div style="background:var(--card2);border:2px solid var(--line);border-radius:20px;padding:16px">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:14px">
+        <div style="background:var(--card2);border:2px solid var(--line);border-radius:20px;padding:16px;grid-column:1/-1">
           <h4 style="margin:0 0 8px">Memory match</h4>
           <p id="memoryStatus" style="font-weight:800;color:var(--muted)">Find all 6 pairs.</p>
-          <div id="memoryBoard" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0"></div>
+          <div id="memoryBoard" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px auto;max-width:560px;width:100%"></div>
           <button class="ghostbtn" id="memoryStart" type="button">Start memory match</button>
         </div>
         <div style="background:var(--card2);border:2px solid var(--line);border-radius:20px;padding:16px">
@@ -990,7 +990,7 @@ nav .tab{flex:1 1 auto;text-align:center}
             <button class="ghostbtn" id="balanceStop" type="button">Stop</button>
           </div>
         </div>
-        <div style="background:var(--card2);border:2px solid var(--line);border-radius:20px;padding:16px;grid-column:span 2">
+        <div style="background:var(--card2);border:2px solid var(--line);border-radius:20px;padding:16px;grid-column:1/-1">
           <h4 style="margin:0 0 8px">Skill bingo</h4>
           <p id="bingoStatus" style="font-weight:800;color:var(--muted)">Tap skills as you practice them. Get 5 in a row.</p>
           <div id="skillBingo" style="display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin:12px 0"></div>
@@ -5748,7 +5748,7 @@ function initArcade(){
       arcadeState.memoryOpen=[];arcadeState.memoryMoves=0;arcadeState.memoryMatched=0;
       var board=$("memoryBoard");board.innerHTML="";
       arcadeState.memory.forEach(function(symbol,index){
-        var b=document.createElement("button");b.type="button";b.className="ghostbtn";b.textContent="?";b.style.height="54px";b.style.fontSize="24px";
+        var b=document.createElement("button");b.type="button";b.className="ghostbtn";b.textContent="?";b.style.height="76px";b.style.fontSize="30px";b.style.width="100%";b.style.minWidth="0";b.style.padding="0";
         b.onclick=function(){
           if(b.disabled||arcadeState.memoryOpen.length>=2)return;
           b.textContent=symbol;b.disabled=true;arcadeState.memoryOpen.push({index:index,symbol:symbol,button:b});
