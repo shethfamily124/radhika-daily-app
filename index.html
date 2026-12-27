@@ -3794,7 +3794,7 @@ function renderProductRewards(){
       "<h3>"+escHTML(r.name)+"</h3>"+
       (r.note?'<p class="pnote">'+escHTML(r.note)+"</p>":"")+
       '<span class="starsneeded">'+targetNote+"</span>"+
-      '<span class="pnote">Saving time: <b>'+wishWeeksText(t.daysTotal)+'</b> at 50¢/day ('+t.daysTotal+" perfect days from $0)</span>"+
+      '<span class="pnote">Saving time from now: <b>'+((r.payWith==="gift"?giftTotal:saved)>=r.priceCents?"covered now — 0 days to go":wishWeeksText(Math.ceil((r.priceCents-(r.payWith==="gift"?giftTotal:saved))/50))+" to go")+'</b> at 50¢/day ('+Math.max(0,Math.ceil((r.priceCents-(r.payWith==="gift"?giftTotal:saved))/50))+" perfect days from the "+money(r.payWith==="gift"?giftTotal:saved)+" you have now)</span>"+
       '<span class="treatbar" role="progressbar" aria-label="Saved toward '+escHTML(r.name)+'" aria-valuemin="0" aria-valuemax="'+r.priceCents+'" aria-valuenow="'+Math.min(saved,r.priceCents)+'"><i style="width:'+t.pct+'%"></i></span>'+
       '<span class="pnote">'+(r.payWith==="gift"
         ?(giftTotal>=r.priceCents
@@ -3952,7 +3952,7 @@ function renderWishPreview(){
     var t=wishTiming(v.priceCents);
     html+="<b>"+escHTML(name)+"</b> · "+money(v.priceCents)+" · "+wishTier(v.priceCents).label+
       " · pay with <b>"+(v.payWith==="gift"?"gift card":v.payWith==="cash"?"cash saved":"either")+"</b><br>"+
-      "Saving time: <b>"+wishWeeksText(t.daysTotal)+"</b> at 50¢/day ("+t.daysTotal+" perfect days from $0).<br>"+
+      "Saving time from now: <b>"+(t.ready?"covered now — 0 days to go":wishWeeksText(t.daysLeft)+" to go")+"</b> at 50¢/day ("+t.daysLeft+" perfect days from the "+money(savedAvailableCents())+" you have now).<br>"+
       (t.ready
         ?"✓ You have already saved <b>"+money(t.saved)+"</b> — enough for this!"
         :"Saved <b>"+money(t.saved)+"</b> so far, so <b>"+money(v.priceCents-t.saved)+" to go</b> — <b>"+wishWeeksText(t.daysLeft)+" to go</b> ("+t.daysLeft+" more perfect day"+(t.daysLeft===1?"":"s")+").");
