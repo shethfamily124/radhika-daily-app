@@ -814,6 +814,35 @@ nav .tab{flex:1 1 auto;text-align:center}
         <button class="ghostbtn" id="reactionBtn" type="button">60-second fun break: reaction game</button>
       </div>
       <p id="reactionStatus" style="font-weight:900;line-height:1.55"></p>
+      <h3 style="margin-top:20px">Mini-game arcade</h3>
+      <p style="color:var(--muted);font-weight:800;line-height:1.55">Fun breaks only — arcade games do not earn money and do not change your 50¢ checklist.</p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px">
+        <div style="background:var(--card2);border:2px solid var(--line);border-radius:20px;padding:16px">
+          <h4 style="margin:0 0 8px">Memory match</h4>
+          <p id="memoryStatus" style="font-weight:800;color:var(--muted)">Find all 6 pairs.</p>
+          <div id="memoryBoard" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0"></div>
+          <button class="ghostbtn" id="memoryStart" type="button">Start memory match</button>
+        </div>
+        <div style="background:var(--card2);border:2px solid var(--line);border-radius:20px;padding:16px">
+          <h4 style="margin:0 0 8px">Tap the star</h4>
+          <p id="tapStarStatus" style="font-weight:800;color:var(--muted)">Tap the moving star as many times as you can in 20 seconds.</p>
+          <div id="tapStarArena" style="position:relative;height:190px;background:var(--card);border:2px dashed var(--line);border-radius:16px;overflow:hidden;margin:12px 0">
+            <button id="tapStarBtn" type="button" aria-label="Tap the star" style="position:absolute;left:42%;top:38%;width:58px;height:58px;border-radius:50%;border:0;background:var(--gold);color:#5b4300;font-size:32px;font-weight:900">★</button>
+          </div>
+          <button class="ghostbtn" id="tapStarStart" type="button">Start tap the star</button>
+        </div>
+        <div style="background:var(--card2);border:2px solid var(--line);border-radius:20px;padding:16px">
+          <h4 style="margin:0 0 8px">Beam sequence</h4>
+          <p id="sequenceStatus" style="font-weight:800;color:var(--muted)">Watch the pads light up, then tap them in the same order.</p>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0">
+            <button class="ghostbtn" type="button" data-sequence-pad="0" style="height:64px;background:#ffd6e8">Pink</button>
+            <button class="ghostbtn" type="button" data-sequence-pad="1" style="height:64px;background:#d9f4ee">Teal</button>
+            <button class="ghostbtn" type="button" data-sequence-pad="2" style="height:64px;background:#e5defc">Lavender</button>
+            <button class="ghostbtn" type="button" data-sequence-pad="3" style="height:64px;background:#fff0bd">Gold</button>
+          </div>
+          <button class="ghostbtn" id="sequenceStart" type="button">Start beam sequence</button>
+        </div>
+      </div>
       <h3 style="margin-top:20px">Badge shelf</h3>
       <div id="collectibleBadges" class="badgeshelf"></div>
       <h3 style="margin-top:20px">Goal countdown</h3>
@@ -5343,6 +5372,109 @@ function renderFunPanel(){
       },900+Math.random()*2200);
     };
   }
+
+var arcadeState={memory:[],memoryOpen:[],memoryMoves:0,memoryMatched:0,tapScore:0,tapPlaying:false,tapTimer:null,sequence:[],sequenceInput:[],sequencePlaying:false};
+function initArcade(){
+  var memoryStart=$("memoryStart"),tapStart=$("tapStarStart"),tapBtn=$("tapStarBtn"),sequenceStart=$("sequenceStart");
+  if(memoryStart&&!memoryStart.dataset.bound){
+    memoryStart.dataset.bound="1";
+    memoryStart.onclick=function(){
+      var symbols=["★","●","▲","■","♥","◆"];
+      arcadeState.memory=symbols.concat(symbols).sort(function(){return Math.random()-0.5;});
+      arcadeState.memoryOpen=[];arcadeState.memoryMoves=0;arcadeState.memoryMatched=0;
+      var board=$("memoryBoard");board.innerHTML="";
+      arcadeState.memory.forEach(function(symbol,index){
+        var b=document.createElement("button");b.type="button";b.className="ghostbtn";b.textContent="?";b.style.height="54px";b.style.fontSize="24px";
+        b.onclick=function(){
+          if(b.disabled||arcadeState.memoryOpen.length>=2)return;
+          b.textContent=symbol;b.disabled=true;arcadeState.memoryOpen.push({index:index,symbol:symbol,button:b});
+          if(arcadeState.memoryOpen.length===2){
+            arcadeState.memoryMoves++;
+            var a=arcadeState.memoryOpen[0],c=arcadeState.memoryOpen[1];
+            if(a.symbol===c.symbol){
+              arcadeState.memoryMatched++;arcadeState.memoryOpen=[];
+              $("memoryStatus").textContent="Pair found! "+arcadeState.memoryMatched+" of 6 pairs · "+arcadeState.memoryMoves+" moves.";
+              if(arcadeState.memoryMatched===6){
+                var best=0;try{best=+window.localStorage.getItem("radhika-memory-best-v1")||0;}catch(e){}
+                if(!best||arcadeState.memoryMoves<best){best=arcadeState.memoryMoves;try{window.localStorage.setItem("radhika-memory-best-v1",String(best));}catch(e){}}
+                $("memoryStatus").textContent="You won in "+arcadeState.memoryMoves+" moves! Best: "+best+" moves.";
+                confetti();
+              }
+            }else{
+              $("memoryStatus").textContent="Not a pair — remember those spots. Moves: "+arcadeState.memoryMoves;
+              setTimeout(function(){a.button.textContent="?";c.button.textContent="?";a.button.disabled=false;c.button.disabled=false;arcadeState.memoryOpen=[];},650);
+            }
+          }
+        };
+        board.appendChild(b);
+      });
+      $("memoryStatus").textContent="Find all 6 pairs. Moves: 0";
+    };
+  }
+  if(tapStart&&!tapStart.dataset.bound){
+    tapStart.dataset.bound="1";
+    tapBtn.onclick=function(){
+      if(!arcadeState.tapPlaying)return;
+      arcadeState.tapScore++;
+      var arena=$("tapStarArena");
+      tapBtn.style.left=Math.max(0,Math.random()*(arena.clientWidth-62))+"px";
+      tapBtn.style.top=Math.max(0,Math.random()*(arena.clientHeight-62))+"px";
+      $("tapStarStatus").textContent="Score: "+arcadeState.tapScore+" — keep tapping!";
+    };
+    tapStart.onclick=function(){
+      arcadeState.tapScore=0;arcadeState.tapPlaying=true;
+      $("tapStarStatus").textContent="Go! Score: 0 · 20 seconds";
+      if(arcadeState.tapTimer)clearTimeout(arcadeState.tapTimer);
+      arcadeState.tapTimer=setTimeout(function(){
+        arcadeState.tapPlaying=false;
+        var best=0;try{best=+window.localStorage.getItem("radhika-tapstar-best-v1")||0;}catch(e){}
+        if(arcadeState.tapScore>best){best=arcadeState.tapScore;try{window.localStorage.setItem("radhika-tapstar-best-v1",String(best));}catch(e){}}
+        $("tapStarStatus").textContent="Time! Score: "+arcadeState.tapScore+" · Best: "+best;
+        confetti();
+      },20000);
+    };
+  }
+  if(sequenceStart&&!sequenceStart.dataset.bound){
+    sequenceStart.dataset.bound="1";
+    var pads=Array.prototype.slice.call(document.querySelectorAll("[data-sequence-pad]"));
+    function flashPad(index){
+      var pad=pads[index];pad.style.outline="5px solid var(--ink)";pad.style.transform="scale(1.04)";
+      setTimeout(function(){pad.style.outline="";pad.style.transform="";},420);
+    }
+    function playSequence(){
+      arcadeState.sequencePlaying=false;arcadeState.sequenceInput=[];
+      $("sequenceStatus").textContent="Watch… level "+arcadeState.sequence.length;
+      arcadeState.sequence.forEach(function(index,i){setTimeout(function(){flashPad(index);},650*(i+1));});
+      setTimeout(function(){arcadeState.sequencePlaying=true;$("sequenceStatus").textContent="Your turn — level "+arcadeState.sequence.length;},650*(arcadeState.sequence.length+1));
+    }
+    pads.forEach(function(pad){
+      pad.onclick=function(){
+        if(!arcadeState.sequencePlaying)return;
+        var index=+pad.getAttribute("data-sequence-pad");flashPad(index);
+        arcadeState.sequenceInput.push(index);
+        var pos=arcadeState.sequenceInput.length-1;
+        if(arcadeState.sequenceInput[pos]!==arcadeState.sequence[pos]){
+          arcadeState.sequencePlaying=false;
+          var best=0;try{best=+window.localStorage.getItem("radhika-sequence-best-v1")||0;}catch(e){}
+          var reached=arcadeState.sequence.length-1;
+          if(reached>best){best=reached;try{window.localStorage.setItem("radhika-sequence-best-v1",String(best));}catch(e){}}
+          $("sequenceStatus").textContent="Oops! You reached level "+reached+". Best: "+best+". Tap Start to try again.";
+          return;
+        }
+        if(arcadeState.sequenceInput.length===arcadeState.sequence.length){
+          arcadeState.sequence.push(Math.floor(Math.random()*4));
+          $("sequenceStatus").textContent="Nice! Next level…";
+          setTimeout(playSequence,800);
+        }
+      };
+    });
+    sequenceStart.onclick=function(){
+      arcadeState.sequence=[Math.floor(Math.random()*4)];
+      playSequence();
+    };
+  }
+}
+  initArcade();
   var badgeDefs=[
     {name:"7-Day Streak",icon:"7",got:currentStreak()>=7,how:"7 perfect days in a row"},
     {name:"First $5 Saved",icon:"$5",got:savedAvailableCents()>=500,how:"Save $5 cash"},
