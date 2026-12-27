@@ -891,13 +891,9 @@ nav .tab{flex:1 1 auto;text-align:center}
         </div>
         <div style="background:var(--card2);border:2px solid var(--line);border-radius:20px;padding:16px">
           <h4 style="margin:0 0 8px">Personality quizzes</h4>
-          <p style="font-weight:800;color:var(--muted)">Pick a quiz, answer 5 questions, get your result.</p>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">
-            <button class="tab" type="button" data-quiz="event">What event are you?</button>
-            <button class="tab" type="button" data-quiz="leo">What leotard style are you?</button>
-            <button class="tab" type="button" data-quiz="snack">What snack are you?</button>
-            <button class="tab" type="button" data-quiz="power">What superpower are you?</button>
-          </div>
+          <p style="font-weight:800;color:var(--muted)">7 quizzes this week. New ones every Monday. Answer 5 questions, get your result.</p>
+          <p id="quizWeekNote" style="font-weight:900"></p>
+          <div id="quizButtons" style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0"></div>
           <div id="quizBox"><p style="font-weight:900">Choose a quiz to start.</p></div>
         </div>
       </div>
@@ -5332,58 +5328,70 @@ function missingLabels(d){
 var reactionTimer=null,reactionStart=0,reactionWaiting=false;
 var drillTimerSeconds=30,drillTimerLeft=30,drillTimerInterval=null;
 
-var personalityQuizzes={
- event:{title:"What gymnastics event are you?",results:{vault:"Vault — fast, brave, and you love a big moment.",bars:"Bars — strong, swingy, and always reaching higher.",beam:"Beam — calm, focused, and graceful under pressure.",floor:"Floor — expressive, musical, and you love to perform."},questions:[
-  ["Pick a weekend plan:",[["Race your friends","vault"],["Climb something tall","bars"],["Balance challenge","beam"],["Dance party","floor"]]],
-  ["Your friends say you are:",[["Brave","vault"],["Strong","bars"],["Calm","beam"],["Fun","floor"]]],
-  ["Pick a color:",[["Red","vault"],["Teal","bars"],["Lavender","beam"],["Pink sparkle","floor"]]],
-  ["At a meet you want:",[["One huge moment","vault"],["To fly","bars"],["To be steady","beam"],["To shine","floor"]]],
-  ["Pick a snack:",[["Energy bar","vault"],["Protein smoothie","bars"],["Fruit cup","beam"],["Cupcake","floor"]]]]},
- leo:{title:"What leotard style are you?",results:{sparkle:"Sparkle Star — bright, shiny, and impossible to miss.",pastel:"Pastel Dream — soft colors and sweet style.",bold:"Bold Power — strong colors and confident energy.",classic:"Classic Clean — simple, neat, and timeless."},questions:[
-  ["Pick a color combo:",[["Pink + silver","sparkle"],["Lavender + mint","pastel"],["Black + hot pink","bold"],["Navy + white","classic"]]],
-  ["Your style is:",[["Extra","sparkle"],["Cute","pastel"],["Fierce","bold"],["Clean","classic"]]],
-  ["Pick an accessory:",[["Glitter scrunchie","sparkle"],["Bow","pastel"],["Cool jacket","bold"],["Simple hair tie","classic"]]],
-  ["Meet day vibe:",[["Shine bright","sparkle"],["Stay sweet","pastel"],["Beast mode","bold"],["Stay focused","classic"]]],
-  ["Pick a pattern:",[["Stars","sparkle"],["Flowers","pastel"],["Lightning","bold"],["Stripes","classic"]]]]},
- snack:{title:"What snack are you?",results:{popcorn:"Popcorn — fun, shareable, and always at the party.",fruit:"Fruit Cup — fresh, sweet, and full of energy.",chips:"Chips — bold, crunchy, and a little salty.",cookie:"Cookie — warm, sweet, and everyone loves you."},questions:[
-  ["Movie night pick:",[["Popcorn","popcorn"],["Strawberries","fruit"],["Chips","chips"],["Cookies","cookie"]]],
-  ["You are most:",[["Fun","popcorn"],["Fresh","fruit"],["Bold","chips"],["Sweet","cookie"]]],
-  ["Pick a drink:",[["Soda","popcorn"],["Smoothie","fruit"],["Lemonade","chips"],["Milk","cookie"]]],
-  ["After practice you want:",[["Something shareable","popcorn"],["Something juicy","fruit"],["Something crunchy","chips"],["Something cozy","cookie"]]],
-  ["Pick a color:",[["Yellow","popcorn"],["Red","fruit"],["Orange","chips"],["Brown","cookie"]]]]},
- power:{title:"What superpower are you?",results:{fly:"Flying — free, fast, and always exploring.",invisible:"Invisibility — sneaky, smart, and observant.",strong:"Super Strength — powerful and protective.",heal:"Healing — kind, calm, and you help everyone."},questions:[
-  ["Pick a power use:",[["Travel anywhere","fly"],["Sneak anywhere","invisible"],["Lift anything","strong"],["Help anyone","heal"]]],
-  ["Your hero style:",[["Adventurer","fly"],["Spy","invisible"],["Protector","strong"],["Helper","heal"]]],
-  ["Pick a place:",[["Sky","fly"],["Secret hideout","invisible"],["Gym","strong"],["Garden","heal"]]],
-  ["Friends need you when:",[["They want fun","fly"],["They need a plan","invisible"],["They need backup","strong"],["They feel sad","heal"]]],
-  ["Pick a symbol:",[["Wing","fly"],["Moon","invisible"],["Star","strong"],["Heart","heal"]]]]}
-};
+var personalityQuizPool=[
+["What gymnastics event are you?",["Vault — fast and brave","Bars — strong and swingy","Beam — calm and focused","Floor — expressive and musical"]],
+["What leotard style are you?",["Sparkle Star","Pastel Dream","Bold Power","Classic Clean"]],
+["What snack are you?",["Popcorn","Fruit Cup","Chips","Cookie"]],
+["What superpower are you?",["Flying","Invisibility","Super Strength","Healing"]],
+["What season are you?",["Summer","Spring","Fall","Winter"]],
+["What animal are you?",["Cheetah","Bunny","Owl","Panda"]],
+["What color are you?",["Hot Pink","Lavender","Teal","Gold"]],
+["What drink are you?",["Bubble Tea","Lemonade","Smoothie","Hot Chocolate"]],
+["What movie genre are you?",["Adventure","Comedy","Mystery","Musical"]],
+["What school subject are you?",["Math","Art","Science","Reading"]],
+["What vacation are you?",["Beach Trip","City Trip","Mountain Cabin","Theme Park"]],
+["What hairstyle are you?",["High Ponytail","Braids","Sleek Bun","Loose Waves"]],
+["What nail design are you?",["Glitter","Pastel","French Tips","Bright Colors"]],
+["What room style are you?",["Cozy Corner","Pink Dream","Sporty Space","Artist Studio"]],
+["What playlist vibe are you?",["Pump-Up Pop","Chill Acoustic","Dance Party","Movie Soundtrack"]],
+["What ice cream flavor are you?",["Strawberry","Mint Chip","Cookies and Cream","Mango"]],
+["What board game are you?",["Uno","Clue","Candy Land","Chess"]],
+["What flower are you?",["Sunflower","Rose","Tulip","Daisy"]],
+["What weather are you?",["Sunny","Rainbow After Rain","Windy","Snowy"]],
+["What dessert are you?",["Cupcake","Brownie","Fruit Tart","Ice Cream Sundae"]],
+["What gymnastics skill are you?",["Leap","Handstand","Turn","Tuck Jump"]]
+];
+var personalityQuizQuestions=[
+["Pick a weekend plan:",["Big adventure","Hang out with friends","Quiet cozy time","Make something fun"]],
+["Your friends say you are:",["Brave","Sweet","Calm","Funny"]],
+["Pick a color:",["Hot pink","Lavender","Teal","Gold"]],
+["Your vibe is:",["Bold","Cute","Focused","Sparkly"]],
+["Pick a snack:",["Chips","Fruit","Smoothie","Cupcake"]]
+];
+function weeklyPersonalityQuizzes(){
+  var monday=mondayOf(new Date());
+  var weekNumber=Math.floor(monday.getTime()/(7*24*60*60*1000));
+  var start=((weekNumber*7)%personalityQuizPool.length+personalityQuizPool.length)%personalityQuizPool.length;
+  var out=[];
+  for(var i=0;i<7;i++)out.push(personalityQuizPool[(start+i)%personalityQuizPool.length]);
+  return out;
+}
 function initPersonalityQuizzes(){
-  document.querySelectorAll("[data-quiz]").forEach(function(btn){
-    if(btn.dataset.bound)return;btn.dataset.bound="1";
+  var wrap=$("quizButtons");if(!wrap||wrap.dataset.bound)return;wrap.dataset.bound="1";
+  if($("quizWeekNote"))$("quizWeekNote").textContent="This week's 7 quizzes · new set every Monday";
+  weeklyPersonalityQuizzes().forEach(function(quizData){
+    var btn=document.createElement("button");btn.type="button";btn.className="tab";btn.textContent=quizData[0];
     btn.onclick=function(){
-      var quiz=personalityQuizzes[btn.getAttribute("data-quiz")],index=0,scores={};
+      var index=0,scores=[0,0,0,0];
       function showQuestion(){
         var box=$("quizBox");
-        if(index>=quiz.questions.length){
-          var winner=Object.keys(scores).sort(function(a,b){return scores[b]-scores[a];})[0];
-          box.innerHTML='<p style="font-family:Fredoka,sans-serif;font-size:24px;margin:8px 0">'+escHTML(quiz.results[winner])+'</p><button class="ghostbtn" type="button" id="quizRetake">Retake quiz</button>';
+        if(index>=personalityQuizQuestions.length){
+          var winner=scores.indexOf(Math.max.apply(null,scores));
+          box.innerHTML='<p style="font-family:Fredoka,sans-serif;font-size:24px;margin:8px 0">You are: '+escHTML(quizData[1][winner])+'!</p><button class="ghostbtn" type="button" id="quizRetake">Retake quiz</button>';
           confetti();
           $("quizRetake").onclick=function(){btn.onclick();};
           return;
         }
-        var q=quiz.questions[index];
-        box.innerHTML='<p style="font-weight:900">'+escHTML(quiz.title)+'<br>Question '+(index+1)+' of '+quiz.questions.length+': '+escHTML(q[0])+'</p>'+
-          '<div style="display:grid;gap:8px">'+q[1].map(function(a,i){return '<button class="ghostbtn" type="button" data-quiz-answer="'+i+'" style="text-align:left">'+escHTML(a[0])+'</button>';}).join("")+'</div>';
+        var q=personalityQuizQuestions[index];
+        box.innerHTML='<p style="font-weight:900">'+escHTML(quizData[0])+'<br>Question '+(index+1)+' of 5: '+escHTML(q[0])+'</p>'+
+          '<div style="display:grid;gap:8px">'+q[1].map(function(a,i){return '<button class="ghostbtn" type="button" data-quiz-answer="'+i+'" style="text-align:left">'+escHTML(a)+'</button>';}).join("")+'</div>';
         box.querySelectorAll("[data-quiz-answer]").forEach(function(answerBtn){
-          answerBtn.onclick=function(){
-            var key=q[1][+answerBtn.getAttribute("data-quiz-answer")][1];
-            scores[key]=(scores[key]||0)+1;index++;showQuestion();
-          };
+          answerBtn.onclick=function(){scores[+answerBtn.getAttribute("data-quiz-answer")]++;index++;showQuestion();};
         });
       }
       showQuestion();
     };
+    wrap.appendChild(btn);
   });
 }
 function renderFunPanel(){
