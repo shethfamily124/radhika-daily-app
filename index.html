@@ -770,15 +770,6 @@ nav .tab{flex:1 1 auto;text-align:center}
       <p id="todayDate">Loading today…</p>
       <p>Do <strong>all 4</strong> today and you earn <strong>50 cents</strong>. Cash is <strong>paid weekly on Sunday</strong> — a perfect week is <strong>$3.50</strong>. Miss one item and today earns $0, so finish the list!</p>
     </div>
-    <div class="panel" style="margin-top:0">
-      <h3>Probability difficulty</h3>
-      <div class="labtabs" role="group" aria-label="Probability difficulty">
-        <button class="tab" type="button" data-prob-difficulty="easy" aria-selected="false">Easy</button>
-        <button class="tab" type="button" data-prob-difficulty="normal" aria-selected="true">Normal</button>
-        <button class="tab" type="button" data-prob-difficulty="hard" aria-selected="false">Hard</button>
-      </div>
-      <p class="probDifficultyNote" style="color:var(--muted);font-weight:800;line-height:1.5;margin:8px 0 0">Normal: balanced 10 questions across vault, bars, beam and floor.</p>
-    </div>
     <div class="progress" role="progressbar" aria-label="Today's checklist progress" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0" id="todayProgressBar"><i id="todayProgressFill"></i></div>
     <div class="checklist" id="todayChecklist"></div>
     <div class="todaystatus" id="todayStatus" role="status" aria-live="polite"></div>
@@ -902,13 +893,6 @@ nav .tab{flex:1 1 auto;text-align:center}
             <span class="chip c3">Beam counting</span>
             <span class="chip c4">Floor combinations</span>
           </div>
-          <p style="font-weight:900;margin:18px 0 8px">Probability difficulty</p>
-          <div class="labtabs" role="group" aria-label="Probability difficulty">
-            <button class="tab" type="button" data-prob-difficulty="easy" aria-selected="false">Easy</button>
-            <button class="tab" type="button" data-prob-difficulty="normal" aria-selected="true">Normal</button>
-            <button class="tab" type="button" data-prob-difficulty="hard" aria-selected="false">Hard</button>
-          </div>
-          <p class="probDifficultyNote" style="color:var(--muted);font-weight:800;line-height:1.5;margin:8px 0 0">Normal: balanced 10 questions across vault, bars, beam and floor.</p>
           <div class="hero-actions">
             <button class="bigbtn" id="startBtn">Start today's game</button>
             <button class="ghostbtn" id="shopJumpBtn">Wishlist</button>
@@ -5700,35 +5684,6 @@ var levelStats=[];
 var seenQuestionKeys={};
 function questionKey(q){return q.q.replace(/\s+/g," ").trim().toLowerCase();}
 
-var PROB_DIFFICULTY_KEY="radhika-probability-difficulty-v1";
-function probDifficulty(){
-  try{
-    var v=window.localStorage.getItem(PROB_DIFFICULTY_KEY);
-    return v==="easy"||v==="hard"?v:"normal";
-  }catch(e){return"normal";}
-}
-function probLevelCounts(){
-  var level=probDifficulty();
-  if(level==="easy")return[5,3,1,1];
-  if(level==="hard")return[1,2,3,4];
-  return[3,3,2,2];
-}
-function renderProbDifficulty(){
-  var level=probDifficulty();
-  document.querySelectorAll("[data-prob-difficulty]").forEach(function(b){
-    var selected=b.getAttribute("data-prob-difficulty")===level;
-    b.setAttribute("aria-selected",selected?"true":"false");
-    b.onclick=function(){
-      try{window.localStorage.setItem(PROB_DIFFICULTY_KEY,b.getAttribute("data-prob-difficulty"));}catch(e){}
-      renderProbDifficulty();
-    };
-  });
-  document.querySelectorAll(".probDifficultyNote").forEach(function(note){note.textContent=level==="easy"
-    ?"Easy: more vault/bars basics, fewer beam/floor combination questions. Still 10 questions and finishing counts the same."
-    :level==="hard"
-      ?"Hard: fewer basics, more beam counting and floor-final combinations. Still 10 questions and finishing counts the same."
-      :"Normal: balanced 10 questions across vault, bars, beam and floor.";});
-}
 function buildLevelQuestions(lv){
   /* Pool = hand-written questions for this apparatus + fresh
      parameterized variants (new numbers on every meet). */
@@ -5741,7 +5696,7 @@ function buildLevelQuestions(lv){
   pool=shuffle(pool);
   var chosen=[],used={};
   function take(skipSeen){
-    for(var i=0;i<pool.length&&chosen.length<probLevelCounts()[lv];i++){
+    for(var i=0;i<pool.length&&chosen.length<LEVEL_COUNTS[lv];i++){
       var key=questionKey(pool[i]);
       if(used[key])continue;                 /* never repeat within a meet */
       if(skipSeen&&seenQuestionKeys[key]!==undefined)continue;
@@ -5749,7 +5704,7 @@ function buildLevelQuestions(lv){
     }
   }
   take(true);
-  if(chosen.length<probLevelCounts()[lv]){
+  if(chosen.length<LEVEL_COUNTS[lv]){
     /* This apparatus is exhausted for the session: forget its seen
        questions (only this level) and refill, still avoiding any
        repeat inside this meet. */
@@ -5766,7 +5721,6 @@ function startQuest(){
   /* Keep apparatus order (vault, bars, beam, floor), but shuffle
      which questions each apparatus serves (3+3+2+2 = 10) and shuffle options,
      so the starting question varies on every load and replay. */
-  LEVEL_COUNTS=probLevelCounts();
   session=[];
   meetNumber++;
   for(var lv=0;lv<4;lv++){
@@ -6071,7 +6025,6 @@ function finishQuest(){
   confetti();celebrationBurst();beep(523,0.16,0);beep(659,0.16,0.15);beep(784,0.24,0.3);
   window.scrollTo({top:0,behavior:"smooth"});
 }
-renderProbDifficulty();
 $("startBtn").addEventListener("click",startQuest);
 $("againBtn").addEventListener("click",startQuest);
 
