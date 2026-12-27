@@ -818,12 +818,6 @@ nav .tab{flex:1 1 auto;text-align:center}
       <div id="collectibleBadges" class="badgeshelf"></div>
       <h3 style="margin-top:20px">Goal countdown</h3>
       <p id="goalCountdown" style="color:var(--muted);font-weight:800;line-height:1.6"></p>
-      <h3 style="margin-top:20px">Parent message of the week</h3>
-      <p id="parentMessageView" style="color:var(--muted);font-weight:800;line-height:1.6"></p>
-      <label style="font-weight:900;display:block;margin-top:10px">Parent: write a note for payday
-        <textarea id="parentMessageInput" maxlength="240" placeholder="e.g. So proud of your hard work this week!" style="width:100%;margin-top:8px;padding:12px;border:2px solid var(--line);border-radius:14px;font:inherit"></textarea>
-      </label>
-      <button class="ghostbtn" id="parentMessageSave" type="button" style="margin-top:10px">Save parent message</button>
     </div>
     <div class="panel">
       <h3>Your savings jars</h3>
@@ -5375,19 +5369,6 @@ function renderFunPanel(){
         :"<b>"+escHTML(goal.name)+"</b>: "+money(goal.left)+" to go · about <b>"+Math.ceil(goal.left/50)+" perfect days</b> at 50¢/day.")
       :"Add a wishlist item or a jar goal and your countdown will show here.";
   }
-  var parentMsg="";
-  try{parentMsg=window.localStorage.getItem("radhika-parent-message-v1")||"";}catch(e){}
-  var isSunday=new Date().getDay()===0;
-  if($("parentMessageView"))$("parentMessageView").innerHTML=parentMsg
-    ?(isSunday?"<b>Payday message:</b> "+escHTML(parentMsg):"A parent message is saved and unlocks on payday Sunday.")
-    :"No parent message saved yet.";
-  var saveBtn=$("parentMessageSave");
-  if(saveBtn)saveBtn.onclick=function(){
-    var value=$("parentMessageInput").value.trim();
-    try{window.localStorage.setItem("radhika-parent-message-v1",value);}catch(e){}
-    toast(value?"Parent message saved for payday Sunday.":"Parent message cleared.");
-    renderFunPanel();
-  };
   document.querySelectorAll("[data-drill-timer]").forEach(function(b){
     b.onclick=function(){
       drillTimerSeconds=drillTimerLeft=+b.getAttribute("data-drill-timer");
