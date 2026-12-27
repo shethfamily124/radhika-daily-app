@@ -881,6 +881,22 @@ nav .tab{flex:1 1 auto;text-align:center}
           <div id="memoryBoard" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px auto;max-width:560px;width:100%"></div>
           <button class="ghostbtn" id="memoryStart" type="button">Start memory match</button>
         </div>
+        <div style="background:var(--card2);border:2px solid var(--line);border-radius:20px;padding:16px;grid-column:1/-1">
+          <h4 style="margin:0 0 8px">Watercolor studio</h4>
+          <p style="font-weight:800;color:var(--muted)">Paint soft watercolor blobs. Pick a color and drag.</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">
+            <button class="tab" type="button" data-watercolor="#f4516c">Pink</button>
+            <button class="tab" type="button" data-watercolor="#0d9488">Teal</button>
+            <button class="tab" type="button" data-watercolor="#7c6bd9">Lavender</button>
+            <button class="tab" type="button" data-watercolor="#f5b301">Gold</button>
+            <button class="tab" type="button" data-watercolor="#38bdf8">Blue</button>
+          </div>
+          <canvas id="watercolorCanvas" width="520" height="340" style="width:100%;height:220px;background:#fffdf7;border:2px solid var(--line);border-radius:16px;touch-action:none"></canvas>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+            <button class="ghostbtn" id="watercolorClear" type="button">Clear</button>
+            <button class="ghostbtn" id="watercolorSave" type="button">Save painting</button>
+          </div>
+        </div>
         <div style="background:var(--card2);border:2px solid var(--line);border-radius:20px;padding:16px">
           <h4 style="margin:0 0 8px">Tap the star</h4>
           <p id="tapStarStatus" style="font-weight:800;color:var(--muted)">Tap the moving star as many times as you can in 20 seconds.</p>
@@ -901,22 +917,6 @@ nav .tab{flex:1 1 auto;text-align:center}
           <button class="ghostbtn" id="sequenceStart" type="button">Start beam sequence</button>
         </div>
 
-        <div style="background:var(--card2);border:2px solid var(--line);border-radius:20px;padding:16px">
-          <h4 style="margin:0 0 8px">Watercolor studio</h4>
-          <p style="font-weight:800;color:var(--muted)">Paint soft watercolor blobs. Pick a color and drag.</p>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">
-            <button class="tab" type="button" data-watercolor="#f4516c">Pink</button>
-            <button class="tab" type="button" data-watercolor="#0d9488">Teal</button>
-            <button class="tab" type="button" data-watercolor="#7c6bd9">Lavender</button>
-            <button class="tab" type="button" data-watercolor="#f5b301">Gold</button>
-            <button class="tab" type="button" data-watercolor="#38bdf8">Blue</button>
-          </div>
-          <canvas id="watercolorCanvas" width="520" height="340" style="width:100%;height:220px;background:#fffdf7;border:2px solid var(--line);border-radius:16px;touch-action:none"></canvas>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
-            <button class="ghostbtn" id="watercolorClear" type="button">Clear</button>
-            <button class="ghostbtn" id="watercolorSave" type="button">Save painting</button>
-          </div>
-        </div>
         <div style="background:var(--card2);border:2px solid var(--line);border-radius:20px;padding:16px">
           <h4 style="margin:0 0 8px">Dance move randomizer</h4>
           <p id="danceMove" style="font-family:Fredoka,sans-serif;font-size:26px;min-height:70px">Tap spin for a dance combo.</p>
