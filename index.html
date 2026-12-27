@@ -1340,7 +1340,7 @@ nav .tab{flex:1 1 auto;text-align:center}
       <div class="weekstrip" id="cashWeek" aria-label="This week, Monday to Sunday"></div>
       <div class="cashactions">
         <button class="bigbtn" id="markPaidBtn">Mark paid (parent)</button>
-        <span style="color:var(--muted);font-weight:800;line-height:1.5">Payday is <strong>Sunday</strong>. A parent taps this after handing Radhika the cash — it clears the amount owed. <strong>Before marking paid, download or copy a backup</strong> in Backup &amp; Restore below.</span>
+        <span style="color:var(--muted);font-weight:800;line-height:1.5">Payday is <strong>Sunday</strong>. A parent taps this after handing Radhika the cash — it clears the amount owed.</span>
       </div>
     </div>
 
@@ -5502,27 +5502,15 @@ function openMarkPaid(){
     "<h2>Pay Radhika "+money(owed)+"?</h2>"+
     "<p>Parent check: hand Radhika <b>"+money(owed)+"</b> in cash (earned "+money(totalEarnedCents())+" total, "+money(totalPaidCents())+" already paid), then confirm below. "+
     "This clears the amount owed — the cash becomes Total Saved money she can allocate to jars and spend whenever.</p>"+
-    "<p><b>Payday backup reminder:</b> download a backup first, then confirm paid.</p>"+
     '<label class="drillcheck" style="text-align:left"><input type="checkbox" id="parentPaidCheck" />'+
     "<span>I am a parent and I paid Radhika "+money(owed)+"<small>Payday is Sunday, but paying early is fine too.</small></span></label>"+
     '<div class="hero-actions" style="justify-content:center;margin-top:18px">'+
-    '<button class="ghostbtn" id="paydayBackupBtn" type="button">Download backup first</button>'+
     '<button class="bigbtn" id="confirmPaidBtn" disabled>Confirm paid '+money(owed)+"</button>"+
     '<button class="ghostbtn" id="cancelPaidBtn">Not yet</button></div>');
   var check=modal.querySelector("#parentPaidCheck");
   var confirmBtn=modal.querySelector("#confirmPaidBtn");
   check.addEventListener("change",function(){confirmBtn.disabled=!check.checked;});
   modal.querySelector("#cancelPaidBtn").addEventListener("click",closeModal);
-  modal.querySelector("#paydayBackupBtn").addEventListener("click",function(){
-    var backup=makeBackup("payday");
-    var blob=new Blob([JSON.stringify(backup,null,2)],{type:"application/json"});
-    var url=window.URL.createObjectURL(blob);
-    var a=document.createElement("a");
-    a.href=url;a.download="radhika-daily-backup-"+todayKey()+".json";
-    document.body.appendChild(a);a.click();a.remove();
-    setTimeout(function(){window.URL.revokeObjectURL(url);},4000);
-    toast("Payday backup downloaded — now confirm paid when the cash is handed over.");
-  });
   confirmBtn.addEventListener("click",function(){
     if(!check.checked)return;
     var amount=owedCents();
