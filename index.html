@@ -824,7 +824,7 @@ nav .tab{flex:1 1 auto;text-align:center}
       <h2>Skill Tracker — At-Home Drills</h2>
       <p id="drillsTheme">Loading drills…</p>
       <p id="drillsNextTheme"></p>
-      <p>Every day is <strong>at-home drills</strong> — even on practice days. Each day is a different mix of <strong>4 drills</strong>: 1 conditioning, 1 flexibility, 1 form and 1 skill drill. Preset only, nothing to type. Tick each one as you finish it — <strong>all 4 done</strong> ticks off drills on today's 50¢ checklist.</p>
+      <p>Every day is <strong>at-home drills</strong> — even on practice days. Each day is a lighter mix of <strong>4 drills</strong>: 1 conditioning, 1 flexibility, 1 form and 1 skill drill from this month’s challenge. Preset only, nothing to type. Tick each one as you finish it — <strong>all 4 done</strong> ticks off drills on today's 50¢ checklist.</p>
     </div>
     <div class="checklist" id="drillsToday"></div>
     <div class="todaystatus" id="drillsStatus" role="status" aria-live="polite"></div>
@@ -909,7 +909,7 @@ nav .tab{flex:1 1 auto;text-align:center}
             <p style="color:var(--muted);font-weight:800;line-height:1.55;margin:8px 0 0">One app for everything: <b>probability game + drills + brush teeth morning and night</b>. All 4 in a day = <b>50¢</b>, paid in cash <b>every Sunday</b> (perfect week = $3.50). Save it for your wishlist — and edit that list yourself whenever you want.</p>
             <div class="rewardrules">
               <div class="rule"><div class="ric" style="background:var(--amber)">1</div><p><b>Probability game:</b> finish all <b>10 questions</b>. Any score counts — a perfect game (score 15) is an achievement, not extra pay. Wrong answers get explanations + practice drills.</p></div>
-              <div class="rule"><div class="ric" style="background:var(--indigo)">2</div><p><b>Drills:</b> tick off today's <b>4 at-home drills</b> in the Skill Tracker tab — 1 conditioning, 1 flexibility, 1 form, 1 skill, different every day. <b>Every day counts, even practice days</b> (Mon/Wed/Fri/Sun). Weeks alternate <b>Beam &amp; Bars shapes / Floor &amp; Vault shapes</b>.</p></div>
+              <div class="rule"><div class="ric" style="background:var(--indigo)">2</div><p><b>Drills:</b> tick off today's <b>4 at-home drills</b> in the Skill Tracker tab — 1 conditioning, 1 flexibility, 1 form, 1 skill, lighter reps, with the skill drill rotating through related drills in a <b>monthly challenge</b> — leaps &amp; jumps, turns, handspring shapes, tucks, pikes and more. <b>Every day counts, even practice days</b> (Mon/Wed/Fri/Sun).</p></div>
               <div class="rule"><div class="ric" style="background:var(--coral)">3</div><p><b>Brush teeth — morning.</b> Two minutes, every tooth.</p></div>
               <div class="rule"><div class="ric" style="background:var(--teal)">4</div><p><b>Brush teeth — night.</b> Last thing before bed. No night brush, no 50¢.</p></div>
               <div class="rule"><div class="ric" style="background:#b26a00">50¢</div><p><b>Paid weekly:</b> payday is <b>Sunday</b>. Anything unpaid <b>carries over</b> to next week — it never disappears.</p></div>
@@ -2870,6 +2870,145 @@ skill:[
  drill("Floor sequence run-through","4 run-throughs","Run a piece of your floor routine at home: dance, leap, turn and pose, full presentation, no tumbling.","Walk it through slowly.","Full speed with music in your head.")
 ]
 };
+
+/* Monthly skill challenges: one family of similar skills all month,
+   rotating through related drills each day instead of repeating one. */
+var MONTHLY_SKILL_CHALLENGES=[
+ {name:"January Challenge: Leaps & Jumps",short:"Leaps & jumps",drills:[
+  drill("Split leap sticks","4 leaps each lead leg","Small step-hop into a split leap, front leg straight and back leg lifted. Land soft and freeze.","Standing split shape holding a wall.","Bigger leap with arm swing."),
+  drill("Tuck jump sticks","6 jumps","Jump into a tight tuck with pointed toes, land soft with chest up and freeze.","Small hop with knee lift.","Tuck jump into relevé pose."),
+  drill("Straddle jump sticks","6 jumps","Jump to a wide straddle with straight legs, land quietly and stick.","Seated straddle shape first.","Higher jump, chest stays up."),
+  drill("Sissone jumps","6 jumps","Jump from two feet, split legs front-back in the air, land one foot then the other and pose.","Small split hop.","Bigger split with floor arms."),
+  drill("Leap series","3 leaps each lead leg","Split leap, land, step, then leap with the other leg. Tall chest and soft landings.","One leap at a time with rests.","Add a tuck jump between leaps."),
+  drill("Pike jump shape","5 jumps","Jump and lift straight legs toward a pike shape, toes pointed, then land and stick.","Pike shape seated on floor.","Reach hands toward toes."),
+  drill("Jump combo","3 rounds","Tuck jump, stick, straddle jump, stick, finish pose.","One jump at a time.","Add a split leap at the end."),
+  drill("Leap to relevé pose","4 leaps each lead leg","Split leap, stick the landing, then rise into a relevé pose.","Leap only.","Hold the pose 5 seconds.")
+ ]},
+ {name:"February Challenge: Turns",short:"Turns",drills:[
+  drill("Passé relevé balance","2 × 15 seconds each leg","Relevé in passé, arms in turn position, spot one point and hold still.","Flat-foot passé hold.","Eyes closed for 5 seconds."),
+  drill("Quarter turns","4 each direction","Relevé quarter turn, stick, repeat around the circle. Arms tight and chin up.","Flat-foot quarter turns.","Half turns."),
+  drill("Half turns","4 each direction","Half turn in passé relevé and freeze the finish.","Quarter turns.","Half turn into arabesque."),
+  drill("Full turns","6 turns","Full turn in passé relevé, spot and stick. Count your sticks.","Half turns.","Full turn into a pose."),
+  drill("Pivot turns on a line","4 each direction","Pivot turn on a floor line and finish in a pretty pose.","Half pivot turns.","Pivot into arabesque."),
+  drill("Turn to arabesque","4 each side","Full or half turn, then finish straight into an arabesque hold.","Turn only.","Hold arabesque 5 seconds."),
+  drill("Turn and leap combo","3 rounds","Turn, stick, small split leap, stick, pose.","Half turn and small leap.","Full turn into the leap."),
+  drill("Relevé walks and pose","2 lengths","Walk a line in relevé, turn at the end and finish in a pose.","Flat feet.","Backward relevé walks.")
+ ]},
+ {name:"March Challenge: Handspring Shapes",short:"Handspring shapes",drills:[
+  drill("Front handspring lever kicks","4 each leg","Lunge and lever kick into a handstand shape, hands reaching forward. Shape only, no flipping over.","Smaller kick, hands on cushion.","Kick to wall handstand."),
+  drill("Handstand block-downs","5 reps","Kick to a wall handstand, push tall through shoulders, step down controlled and stick.","Walk feet partway up wall.","Block down to hollow stand."),
+  drill("Back handspring sit-back shape","2 × 5 reps","Sit back like a chair, swing arms and jump up a little to a hollow stick. Never flip at home.","Sit back and stand tall.","Jump higher, still stick."),
+  drill("Handstand snap-down sticks","5 reps","Kick to handstand near a wall, snap legs down together, land hollow and stick.","Step down from wall handstand.","Snap-down into straight jump."),
+  drill("Bridge push tall","2 × 10 seconds","Push into a bridge with straight arms and shoulders over hands. Come down slowly.","Bent-knee bridge.","Rock gently in bridge."),
+  drill("Wall handstand holds","4 × 15 seconds","Straight wall handstand, push tall, squeeze legs together.","Feet lower on wall.","One foot off wall."),
+  drill("Cartwheel snap to hollow","4 reps","Cartwheel and snap feet together into a hollow stand stick.","Cartwheel to two-foot stand.","Add a straight rebound jump."),
+  drill("Round-off shape drill","4 reps","Cartwheel step-in, fast snap-down, rebound straight jump and stick. Shape only.","No rebound jump.","Faster snap, higher rebound.")
+ ]},
+ {name:"April Challenge: Tucks",short:"Tucks",drills:[
+  drill("Tuck jump sticks","6 jumps","Tight tuck jump, knees up and toes pointed, land soft and freeze.","Small hop tuck.","Tuck jump to relevé pose."),
+  drill("Tuck shape holds","2 × 15 seconds","Lie on your back in a tight tuck, shins pulled in, head and shoulders lifted.","Hold knees with feet down.","Rock gently in tuck."),
+  drill("Tuck-ups","2 × 6 reps","From lying flat, pull knees and chest together into a tuck, lower slowly.","Bend knees and use hands.","Straighten legs between reps."),
+  drill("Tuck jump series","6 jumps","Tuck jump, stick 2 seconds, repeat. Count quiet landings.","Small tuck hops.","Two tuck jumps then stick."),
+  drill("Jump combo with tuck","3 rounds","Straight jump, tuck jump, stick, finish pose.","Tuck jump only.","Add straddle jump."),
+  drill("Tuck balance shape","2 × 10 seconds each leg","Stand on one leg and lift the other knee into a tuck shape, arms tight.","Hold wall.","Relevé standing leg."),
+  drill("Hollow to tuck snaps","2 × 6 reps","Lie in hollow, snap knees into tuck, then stretch back to hollow.","Bent-knee hollow.","Hold each shape 2 seconds."),
+  drill("Tuck leap shape","4 each lead leg","Small leap and pull front knee into a tuck shape in the air, land soft.","Standing knee lift.","Bigger leap, still stick.")
+ ]},
+ {name:"May Challenge: Pikes",short:"Pikes",drills:[
+  drill("Pike compression lifts","2 × 6 lifts","Seated pike, hands by knees, lift both legs using tummy muscles and hold 2 seconds.","One leg at a time.","Hands farther forward."),
+  drill("Pike fold holds","2 × 25 seconds","Seated pike fold from hips, flat back first, reach past toes.","Bend knees slightly.","Chest toward legs."),
+  drill("Pike jump shape","5 jumps","Jump and lift straight legs toward pike, toes pointed, land and stick.","Seated pike shape.","Reach toward toes."),
+  drill("Pike press leans","2 × 5 leans","Hands on floor, feet together, lean shoulders forward and lift heels toward pike press.","Knees bent, smaller lean.","Lift one foot."),
+  drill("Straddle compression lifts","2 × 6 lifts","Seated straddle, lift each leg with straight knees, then both if you can.","One leg at a time.","Hold both legs 3 seconds."),
+  drill("Pike shape holds","2 × 15 seconds","Lie on back and hold a tight pike shape, legs up and chest lifted.","Bend knees.","Reach hands to toes."),
+  drill("Plank to pike","2 × 6 reps","From plank push hips up into pike, return to plank with control.","Bend knees into pike.","Hold pike 3 seconds."),
+  drill("Pike and straddle jumps","3 each shape","One pike jump and one straddle jump, stick every landing.","Shapes on floor.","Two rounds without stopping.")
+ ]},
+ {name:"June Challenge: Beam Balance",short:"Beam balance",drills:[
+  drill("Relevé line balance","2 × 20 seconds each foot","One foot on a line in relevé, other in passé, arms in beam position.","Flat foot or fingertip on wall.","Eyes closed 5 seconds."),
+  drill("Arabesque line holds","2 × 10 seconds each leg","Arabesque on a line, chest up and arms in beam position.","Hold wall, leg lower.","Relevé standing leg."),
+  drill("Pivot turn to pose","4 each direction","Pivot turn on line and finish in a beam pose.","Half pivot.","Pivot to arabesque."),
+  drill("Beam jump series","4 rounds","Tuck jump, stick, straight jump to relevé pose on a line.","Jumps beside line.","Add straddle jump."),
+  drill("Scale holds","2 × 10 seconds each leg","Scale balance with chest forward and back leg lifted.","Hold wall.","Relevé standing leg."),
+  drill("Split leaps on a line","4 each lead leg","Split leap along a line, land on the line and stick.","Leaps beside line.","Leap to relevé pose."),
+  drill("Full turns on a line","6 turns","Full turn on floor line, arms tight, stick finish.","Turns off line.","Turn into pose."),
+  drill("Relevé walks on a line","2 lengths","High relevé walks with beam arms and chin up.","Flat feet.","Backward relevé walks.")
+ ]},
+ {name:"July Challenge: Bars Shapes",short:"Bars shapes",drills:[
+  drill("Hollow and arch snaps","2 × 6 snaps","Snap between hollow and arch shapes on floor, arms by ears.","Slow roll between shapes.","Hold hollow 3 seconds."),
+  drill("Kip glide shape","2 × 6 reps","Standing hollow-to-arch swing like a kip glide, whole body together.","Smaller swing.","Add small jump into hollow."),
+  drill("Clear-hip pike shape","2 × 6 reps","Lie on back, lift into tight pike shape, hold 2 seconds, lower slowly.","Bent knees.","Hips higher, slower lower."),
+  drill("Wall handstand shrugs","3 × 10 seconds","Wall handstand shoulder shrugs, push floor away tall.","Plank shrugs.","Longer top holds."),
+  drill("Cast shape snaps","2 × 6 snaps","Arch on tummy, snap to hollow on back like a cast shape.","Slow roll.","Hold hollow 3 seconds."),
+  drill("Straddle press leans","2 × 5 leans","Straddle stand, hands down, lean and lift heels toward press.","Knees bent.","Lift one foot."),
+  drill("Handstand leg switches","2 × 6 switches","Wall handstand split legs and switch slowly, hips square.","Small splits.","Hold each split 3 seconds."),
+  drill("Hollow rocks, light","2 × 8 rocks","Small controlled hollow rocks without back slapping floor.","Bend knees.","Straight legs, slower.")
+ ]},
+ {name:"August Challenge: Dance & Presentation",short:"Dance & presentation",drills:[
+  drill("Dance arms and poses","4 slow rounds","Arm wave into two pretty poses, chin up and fingers finished.","Seated arms.","Add relevé walks."),
+  drill("Leap and pose","4 leaps","Split leap, stick, finish in floor pose.","Small leap.","Hold pose 5 seconds."),
+  drill("Turn and pose","4 turns","Turn, stick, finish with presentation arms.","Half turn.","Full turn to arabesque."),
+  drill("Presentation walks","2 lengths","Relevé walks with floor arms, turn and pose at each end.","Flat feet.","Backward walks."),
+  drill("Floor pose holds","15 seconds each pose","Hold lunge, arabesque and scale poses with pointed toes.","Hold wall.","Relevé where possible."),
+  drill("Jump and dance combo","3 rounds","Tuck jump, stick, dance arms, pose.","Jump only.","Add split leap."),
+  drill("Sissone and pose","5 jumps","Sissone jump, land one foot then other, finish pose.","Small split hop.","Bigger split."),
+  drill("Routine piece run-through","3 run-throughs","Dance, leap, turn and pose with full presentation, no tumbling.","Walk through slowly.","Full speed.")
+ ]},
+ {name:"September Challenge: Vault Power",short:"Vault power",drills:[
+  drill("Hurdle step shape","6 hurdles","Step-hop over a line, arms swing up, land two feet and stick.","Step over line.","Hurdle into straight jump."),
+  drill("Wall block shape","2 × 6 pushes","Hands on wall in hollow body, push off fast through shoulders and stick.","Smaller push.","Hop back to stick."),
+  drill("Squat jumps to stick","2 × 5 jumps","Squat, jump tall, land soft and freeze.","Squat to relevé.","Tuck jump to stick."),
+  drill("Vault run in place","2 × 15 seconds","Fast high knees with strong arm swing and tall chest.","Marching high knees.","Faster quick feet."),
+  drill("Handstand block-downs","5 reps","Wall handstand, push tall, step down and stick.","Feet lower on wall.","Block to hollow stand."),
+  drill("Front handspring lever","4 each leg","Lunge lever kick to handstand shape, hands reaching forward. Shape only.","Smaller kick.","Kick to wall handstand."),
+  drill("Hurdle and block combo","5 reps","Hurdle over line, reach to wall block, push off and stick.","Hurdle only.","Add straight jump."),
+  drill("Landing sticks","6 hops","Hop forward, land two feet, knees bent, arms forward, freeze.","Step and stick.","Quarter-turn hop.")
+ ]},
+ {name:"October Challenge: Handstands",short:"Handstands",drills:[
+  drill("Wall handstand holds","4 × 15 seconds","Straight wall handstand, push tall and squeeze legs.","Feet lower on wall.","One foot off wall."),
+  drill("Kick-ups to wall","6 kick-ups","Lunge kick to wall handstand, hold 3 seconds, step down controlled.","Kick feet low on wall.","Balance off wall."),
+  drill("Shoulder taps","2 × 6 taps","Wall handstand, tap hand to opposite shoulder, hips still.","Tap hand just off floor.","Slower taps."),
+  drill("Leg switches","2 × 6 switches","Wall handstand split and switch legs slowly.","Small splits.","Hold split 3 seconds."),
+  drill("Handstand shrugs","3 × 10 seconds","Shrug shoulders to ears and sink slowly, pushing floor away.","Plank shrugs.","Longer top holds."),
+  drill("Lever kicks","4 each leg","Lunge lever kick to handstand shape and return to lunge.","Smaller kick.","Kick to wall handstand."),
+  drill("Handstand walks","2 × 4 steps","Wall handstand, walk hands small steps sideways and back.","Plank hand walks.","Walk farther."),
+  drill("Snap-down sticks","5 reps","Handstand near wall, snap legs down together, land hollow and stick.","Step down to stick.","Snap-down to jump.")
+ ]},
+ {name:"November Challenge: Flexibility Shapes",short:"Flexibility shapes",drills:[
+  drill("Split leap shape holds","2 × 10 seconds each side","Standing split shape holding wall, front leg straight and back leg lifted.","Leg lower.","Let go of wall."),
+  drill("Front split holds","25 seconds each side","Front split with square hips and tall chest, cushions if needed.","Stay higher.","Arms overhead."),
+  drill("Middle split hold","2 × 25 seconds","Wide legs, knees and toes up, walk hands forward comfortably.","Wide straddle sit.","Forearms down."),
+  drill("Pike and pancake folds","25 seconds each","Pike fold, then straddle pancake, flat back first.","Bend knees.","Chest toward floor."),
+  drill("Bridge holds","2 × 15 seconds","Bridge with straight arms, shoulders over hands, come down slowly.","Bent-knee bridge.","Rock gently."),
+  drill("Standing leg holds","15 seconds each leg","Hold leg front, then side, standing leg straight and tall.","Hold leg lower.","No wall."),
+  drill("Leap shape jumps","5 jumps","Small split leap shape jump, land soft and stick.","Standing split shape.","Bigger leap."),
+  drill("Stretch flow","1 round, 15 sec each","Pike, pancake, front split each side, middle split.","Skip hardest shape.","Deeper shapes.")
+ ]},
+ {name:"December Challenge: Combo Month",short:"Combo month",drills:[
+  drill("Leap, turn, pose","3 rounds","Split leap, stick, turn, stick, finish pose.","Small leap and half turn.","Full turn."),
+  drill("Tuck and straddle jumps","3 each shape","Tuck jump and straddle jump, stick every landing.","Shapes on floor.","Two rounds."),
+  drill("Handstand to hollow stick","5 reps","Wall handstand, step or snap down to hollow stand stick.","Step down controlled.","Snap-down to jump."),
+  drill("Cartwheel combo","4 reps","Cartwheel step-in to arabesque or pose finish.","Two-foot finish.","Cartwheel to hollow jump."),
+  drill("Beam line combo","4 rounds","Relevé pose, pivot turn, tuck jump stick on a line.","Beside line.","Add split leap."),
+  drill("Pike and tuck combo","3 rounds","Pike shape jump, stick, tuck jump, stick.","Shapes on floor.","Add straddle jump."),
+  drill("Vault shape combo","5 reps","Hurdle, wall block shape, push off and stick.","Hurdle only.","Add straight jump."),
+  drill("Floor piece combo","3 run-throughs","Dance, leap, turn, jump and pose, no tumbling.","Walk through.","Full presentation.")
+ ]}
+];
+function monthlyChallengeForDate(d){return MONTHLY_SKILL_CHALLENGES[d.getMonth()];}
+function lighterDose(dose){
+  var out=String(dose||"");
+  out=out.replace(/^[34] ×/,"2 ×").replace(/^3 rounds/,"2 rounds");
+  out=out.replace(/(\d+) (reps|rocks|taps|lifts|twists|marches|raises|push-ups|jumps|hops|total|kick-ups|turns|leaps|hurdles|pushes|steps|switches|snaps|leans|run-throughs)/g,function(m,n,u){return Math.min(+n,8)+" "+u;});
+  out=out.replace(/(\d+) each (side|leg|foot|way|direction)/g,function(m,n,u){return Math.min(+n,6)+" each "+u;});
+  out=out.replace(/(\d+) seconds/g,function(m,n){return Math.min(+n,30)+" seconds";});
+  out=out.replace(/(\d+)-(\d+) seconds/g,function(m,a,b){return Math.min(+a,20)+"-"+Math.min(+b,30)+" seconds";});
+  out=out.replace(/(\d+) lengths/g,function(m,n){return Math.min(+n,2)+" lengths";});
+  out=out.replace(/(\d+) slow rounds/g,function(m,n){return Math.min(+n,4)+" slow rounds";});
+  out=out.replace(/(\d+) quarter turns/g,function(m,n){return Math.min(+n,6)+" quarter turns";});
+  return out;
+}
+
 function drillDayInfo(d){
   var anchor=new Date(2026,11,21); /* a Monday */
   var day=new Date(d.getFullYear(),d.getMonth(),d.getDate());
@@ -2880,15 +3019,22 @@ function drillDayInfo(d){
   var cycle=((Math.floor(weekIndex/2)%2)+2)%2;
   return{dow:dow,focus:focus,cycle:cycle};
 }
-function themeForDate(d){return DRILL_FOCUSES[drillDayInfo(d).focus];}
+function themeForDate(d){return monthlyChallengeForDate(d);}
 function drillsForDate(d){
   var info=drillDayInfo(d);
   return DRILL_CATEGORIES.map(function(cat){
-    var pool=DRILL_BANK[cat.id].slice(info.focus*14,info.focus*14+14);
-    var dr=pool[(cat.offset+info.cycle*7+info.dow)%14];
+    var dr;
+    if(cat.id==="skill"){
+      var challenge=monthlyChallengeForDate(d);
+      dr=challenge.drills[(d.getDate()-1)%challenge.drills.length];
+    }else{
+      var pool=DRILL_BANK[cat.id].slice(info.focus*14,info.focus*14+14);
+      dr=pool[(cat.offset+info.cycle*7+info.dow)%14];
+    }
+    var dose=lighterDose(dr.dose);
     return{category:cat.id,categoryLabel:cat.label,title:dr.title,
-      dose:dr.dose,how:dr.how,easier:dr.easier,harder:dr.harder,
-      detail:dr.dose+" — "+dr.how};
+      dose:dose,how:dr.how,easier:dr.easier,harder:dr.harder,
+      detail:dose+" — "+dr.how};
   });
 }
 
@@ -5055,7 +5201,7 @@ function renderDrills(){
   var now=new Date(),d=dayRecord(todayKey()),theme=themeForDate(now);
   var todays=drillsForDate(now);
   if($("drillsTheme"))$("drillsTheme").textContent=theme.name+" · "+fmtDay(now)+" · At-home drills"+(isPracticeDay(now)?" · practice day too — home drills still count":"");
-  if($("drillsNextTheme"))$("drillsNextTheme").textContent="Different drills every day, and no drill repeats for weeks. Next week flips to "+themeForDate(addDays(now,7)).name+". Practice is Mon / Wed / Fri / Sun — at-home drills happen every day, practice days included.";
+  if($("drillsNextTheme"))$("drillsNextTheme").textContent="Monthly challenge: work on a few similar skills all month, rotating related drills each day with lighter reps. Next month is "+monthlyChallengeForDate(new Date(now.getFullYear(),now.getMonth()+1,1)).name+". Practice is Mon / Wed / Fri / Sun — at-home drills happen every day, practice days included.";
   var el=$("drillsToday");
   if(el){
     el.innerHTML=todays.map(function(dr,i){
