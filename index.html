@@ -773,6 +773,7 @@ nav .tab{flex:1 1 auto;text-align:center}
     <div class="progress" role="progressbar" aria-label="Today's checklist progress" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0" id="todayProgressBar"><i id="todayProgressFill"></i></div>
     <div class="checklist" id="todayChecklist"></div>
     <div class="todaystatus" id="todayStatus" role="status" aria-live="polite"></div>
+    <p style="margin:10px 0 0"><button class="ghostbtn hidden" id="undoLastTickBtn" type="button">Undo last tick</button></p>
     <div class="todaystats">
       <div class="scorebox total"><div class="sv" id="todaySaved">$0.00</div><div class="k">Cash saved<small>Total Saved · all jars + unallocated</small></div></div>
       <div class="scorebox"><div class="sv" id="todayStreak">0</div><div class="k">Day streak<small>perfect 50¢ days in a row</small></div></div>
@@ -783,6 +784,10 @@ nav .tab{flex:1 1 auto;text-align:center}
       <h3>This week (Mon–Sun)</h3>
       <div class="weekstrip" id="todayWeek" aria-label="This week, Monday to Sunday"></div>
       <p style="color:var(--muted);font-weight:800;line-height:1.55;margin:14px 0 0">Green 50¢ days are paid on Sunday. Your checklist, streak and cash history are saved on this device by date, so they are still here when you come back tomorrow.</p>
+    </div>
+    <div class="panel">
+      <h3>Weekly summary</h3>
+      <p id="weeklySummary" style="color:var(--muted);font-weight:800;line-height:1.65;margin:8px 0 0">Loading this week…</p>
     </div>
     <div class="panel">
       <h3>Your savings jars</h3>
@@ -1336,7 +1341,7 @@ nav .tab{flex:1 1 auto;text-align:center}
       <div class="weekstrip" id="cashWeek" aria-label="This week, Monday to Sunday"></div>
       <div class="cashactions">
         <button class="bigbtn" id="markPaidBtn">Mark paid (parent)</button>
-        <span style="color:var(--muted);font-weight:800;line-height:1.5">Payday is <strong>Sunday</strong>. A parent taps this after handing Radhika the cash — it clears the amount owed.</span>
+        <span style="color:var(--muted);font-weight:800;line-height:1.5">Payday is <strong>Sunday</strong>. A parent taps this after handing Radhika the cash — it clears the amount owed. <strong>Before marking paid, download or copy a backup</strong> in Backup &amp; Restore below.</span>
       </div>
     </div>
 
@@ -3537,6 +3542,7 @@ function afterDayChange(wasQualified){
   }
 }
 function recordProbabilityDone(score,correct,perfect){
+  rememberTick("Probability game");
   var was=dayQualifies(dayRecord(todayKey()));
   var d=dayRecord(todayKey());
   d.probGames=(d.probGames||0)+1;
@@ -3554,11 +3560,13 @@ function undoProbabilityDone(){
   toast("Probability game unticked for today. Play it again to tick it back on.");
 }
 function toggleBrush(which,checked){
+  rememberTick(which==="brushAM"?"Brush AM":"Brush PM");
   var was=dayQualifies(dayRecord(todayKey()));
   dayRecord(todayKey())[which]=checked;
   afterDayChange(was);
 }
 function toggleDrill(index,checked){
+  rememberTick("Drill "+(index+1));
   var was=dayQualifies(dayRecord(todayKey()));
   var beforeProgress=monthlyChallengeProgress(new Date());
   dayRecord(todayKey()).drills[index]=checked;
@@ -3567,6 +3575,57 @@ function toggleDrill(index,checked){
   if(!beforeProgress.badge&&afterProgress.badge){
     confetti();celebrationBurst();
     toast("★ <b>Monthly challenge badge earned!</b> You finished "+afterProgress.goal+" full drill days this month.");
+  }
+}
+
+/* Undo last checklist tick: snapshot today's record before a change. */
+var LAST_TICK_KEY="radhika-last-tick-v1";
+function rememberTick(label){
+  try{
+    window.localStorage.setItem(LAST_TICK_KEY,JSON.stringify({
+      date:todayKey(),label:label,day:JSON.parse(JSON.stringify(dayRecord(todayKey())))
+    }));
+  }catch(e){}
+}
+function lastTick(){
+  try{
+    var parsed=JSON.parse(window.localStorage.getItem(LAST_TICK_KEY)||"null");
+    return parsed&&parsed.date===todayKey()&&parsed.day?parsed:null;
+  }catch(e){return null;}
+}
+function undoLastTick(){
+  var snap=lastTick();if(!snap)return;
+  cashState.days[todayKey()]=snap.day;
+  try{window.localStorage.removeItem(LAST_TICK_KEY);}catch(e){}
+  saveCash();renderCashAll();
+  toast("Undone: <b>"+escHTML(snap.label||"last tick")+"</b> is back how it was.");
+}
+function renderWeeklySummary(){
+  var el=$("weeklySummary");if(!el)return;
+  var mon=mondayOf(new Date()),keys=[];
+  for(var i=0;i<7;i++)keys.push(keyFromDate(addDays(mon,i)));
+  var fullDays=keys.filter(function(k){var d=cashState.days[k];return d&&dayQualifies(d);}).length;
+  var earned=weekEarnedCents();
+  var cashSpent=loadJars().spends.filter(function(sp){return keys.indexOf(sp.date)>=0;})
+    .reduce(function(sum,sp){return sum+sp.amountCents;},0);
+  var gift=loadGiftCards();
+  var giftTotal=giftCardsTotalCents();
+  var giftSpent=gift.txns.filter(function(t){return t.type==="spend"&&keys.indexOf(t.date)>=0;})
+    .reduce(function(sum,t){return sum+t.amountCents;},0);
+  var giftReloaded=gift.txns.filter(function(t){return t.type==="reload"&&keys.indexOf(t.date)>=0;})
+    .reduce(function(sum,t){return sum+t.amountCents;},0);
+  var cashSaved=savedAvailableCents();
+  el.innerHTML="This week: <b>"+fullDays+" full 50¢ day"+(fullDays===1?"":"s")+"</b> · earned <b>"+money(earned)+"</b> · "+
+    "cash saved <b>"+money(cashSaved)+"</b> · cash spent this week <b>"+money(cashSpent)+"</b>.<br>"+
+    "Gift cards counted too: <b>"+gift.cards.length+" card"+(gift.cards.length===1?"":"s")+" · "+money(giftTotal)+"</b> total"+
+    (gift.cards.length?" ("+gift.cards.map(function(c){return escHTML(c.store)+" "+money(c.balanceCents);}).join(" · ")+")":"")+
+    " · gift-card spent this week <b>"+money(giftSpent)+"</b> · reloaded <b>"+money(giftReloaded)+"</b>.<br>"+
+    "Cash saved + gift cards together: <b>"+money(cashSaved+giftTotal)+"</b> (gift cards stay separate from cash/jars).";
+  var undoBtn=$("undoLastTickBtn"),snap=lastTick();
+  if(undoBtn){
+    undoBtn.classList.toggle("hidden",!snap);
+    if(snap)undoBtn.textContent="Undo last tick: "+(snap.label||"checklist change");
+    undoBtn.onclick=undoLastTick;
   }
 }
 
@@ -3604,6 +3663,7 @@ function normalizeWish(r){
     note:String(r.note||""),
     payWith:(r.payWith==="cash"||r.payWith==="gift")?r.payWith:"either",
     cta:String(r.cta||"View item"),
+    priceCheckedAt:/^\d{4}-\d{2}-\d{2}$/.test(r.priceCheckedAt||"")?r.priceCheckedAt:"",
     product:(r.product&&typeof r.product==="object")?r.product:null
   };
 }
@@ -3714,6 +3774,7 @@ function renderProductRewards(){
         :(t.ready
           ?"✓ Cash saved covers it — tap Bought it when you buy it!"
           :"Cash saved "+money(saved)+" of "+money(r.priceCents)+" · "+money(r.priceCents-saved)+" to go · <b>"+wishWeeksText(t.daysLeft)+" to go</b> from your current saved balance ("+t.daysLeft+" more perfect day"+(t.daysLeft===1?"":"s")+")"))+"</span>"+
+      '<span class="pnote">Price last checked: <b>'+(r.priceCheckedAt?escHTML(r.priceCheckedAt):"not yet")+'</b> · tap Check price to open the link, compare, then update the price if it changed.</span>'+
       (r.url
         ?'<a class="wishlink" href="'+escHTML(r.url)+'" target="_blank" rel="noopener" data-product="'+escHTML(r.id)+'">'+escHTML(r.cta||"View item")+" ↗</a>"
         :'<span class="pnote">No link yet — tap Edit to add one.</span>')+
@@ -3722,6 +3783,7 @@ function renderProductRewards(){
         '<button type="button" class="wishbtn move" data-wish-move="-1" data-wish-id="'+escHTML(r.id)+'" '+(i===0?"disabled":"")+' aria-label="Move '+escHTML(r.name)+' up">↑</button>'+
         '<button type="button" class="wishbtn move" data-wish-move="1" data-wish-id="'+escHTML(r.id)+'" '+(i===items.length-1?"disabled":"")+' aria-label="Move '+escHTML(r.name)+' down">↓</button>'+
         '<button type="button" class="wishbtn remove" data-wish-remove="'+escHTML(r.id)+'">Remove</button>'+
+        '<button type="button" class="wishbtn" data-wish-pricecheck="'+escHTML(r.id)+'">Check price</button>'+
         '<button type="button" class="wishbtn" data-wish-bought="'+escHTML(r.id)+'">✓ Bought it</button>'+
       "</span></article>";
   }).join("");
@@ -3748,6 +3810,19 @@ function renderProductRewards(){
       var r=loadWishlist().filter(function(x){return x.id===b.getAttribute("data-wish-bought");})[0];
       if(r&&r.payWith==="gift")openGiftSpendForWishlist(r.id);
       else openSpendForWishlist(b.getAttribute("data-wish-bought"));
+    });
+  });
+  el.querySelectorAll("[data-wish-pricecheck]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var item=loadWishlist().filter(function(x){return x.id===b.getAttribute("data-wish-pricecheck");})[0];
+      if(!item)return;
+      item.priceCheckedAt=todayKey();
+      saveWishlist();
+      if(item.url)window.open(item.url,"_blank","noopener");
+      renderProductRewards();
+      openWishEditor(item.id);
+      setTimeout(function(){var price=$("wishPrice");if(price){price.focus({preventScroll:true});price.select();}},400);
+      toast("Price check for <b>"+escHTML(item.name)+"</b>: compare the opened link, then update the price here if it changed. Weeks to save recalculate when you save.");
     });
   });
   if(window.museShopping&&window.museShopping.bindProduct){
@@ -5227,6 +5302,7 @@ function renderToday(){
   if($("todayStreak"))$("todayStreak").textContent=currentStreak();
   if($("todayWeekEarned"))$("todayWeekEarned").textContent=money(weekEarnedCents());
   if($("todayOwed"))$("todayOwed").textContent=money(Math.max(0,owedCents()));
+  renderWeeklySummary();
 }
 
 function renderBrush(){
@@ -5458,15 +5534,27 @@ function openMarkPaid(){
     "<h2>Pay Radhika "+money(owed)+"?</h2>"+
     "<p>Parent check: hand Radhika <b>"+money(owed)+"</b> in cash (earned "+money(totalEarnedCents())+" total, "+money(totalPaidCents())+" already paid), then confirm below. "+
     "This clears the amount owed — the cash becomes Total Saved money she can allocate to jars and spend whenever.</p>"+
+    "<p><b>Payday backup reminder:</b> download a backup first, then confirm paid.</p>"+
     '<label class="drillcheck" style="text-align:left"><input type="checkbox" id="parentPaidCheck" />'+
     "<span>I am a parent and I paid Radhika "+money(owed)+"<small>Payday is Sunday, but paying early is fine too.</small></span></label>"+
     '<div class="hero-actions" style="justify-content:center;margin-top:18px">'+
+    '<button class="ghostbtn" id="paydayBackupBtn" type="button">Download backup first</button>'+
     '<button class="bigbtn" id="confirmPaidBtn" disabled>Confirm paid '+money(owed)+"</button>"+
     '<button class="ghostbtn" id="cancelPaidBtn">Not yet</button></div>');
   var check=modal.querySelector("#parentPaidCheck");
   var confirmBtn=modal.querySelector("#confirmPaidBtn");
   check.addEventListener("change",function(){confirmBtn.disabled=!check.checked;});
   modal.querySelector("#cancelPaidBtn").addEventListener("click",closeModal);
+  modal.querySelector("#paydayBackupBtn").addEventListener("click",function(){
+    var backup=makeBackup("payday");
+    var blob=new Blob([JSON.stringify(backup,null,2)],{type:"application/json"});
+    var url=window.URL.createObjectURL(blob);
+    var a=document.createElement("a");
+    a.href=url;a.download="radhika-daily-backup-"+todayKey()+".json";
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){window.URL.revokeObjectURL(url);},4000);
+    toast("Payday backup downloaded — now confirm paid when the cash is handed over.");
+  });
   confirmBtn.addEventListener("click",function(){
     if(!check.checked)return;
     var amount=owedCents();
