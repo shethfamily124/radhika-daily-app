@@ -773,7 +773,6 @@ nav .tab{flex:1 1 auto;text-align:center}
     <div class="progress" role="progressbar" aria-label="Today's checklist progress" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0" id="todayProgressBar"><i id="todayProgressFill"></i></div>
     <div class="checklist" id="todayChecklist"></div>
     <div class="todaystatus" id="todayStatus" role="status" aria-live="polite"></div>
-    <p style="margin:10px 0 0"><button class="ghostbtn hidden" id="undoLastTickBtn" type="button">Undo last tick</button></p>
     <div class="todaystats">
       <div class="scorebox total"><div class="sv" id="todaySaved">$0.00</div><div class="k">Cash saved<small>Total Saved · all jars + unallocated</small></div></div>
       <div class="scorebox"><div class="sv" id="todayStreak">0</div><div class="k">Day streak<small>perfect 50¢ days in a row</small></div></div>
@@ -3542,7 +3541,6 @@ function afterDayChange(wasQualified){
   }
 }
 function recordProbabilityDone(score,correct,perfect){
-  rememberTick("Probability game");
   var was=dayQualifies(dayRecord(todayKey()));
   var d=dayRecord(todayKey());
   d.probGames=(d.probGames||0)+1;
@@ -3560,13 +3558,11 @@ function undoProbabilityDone(){
   toast("Probability game unticked for today. Play it again to tick it back on.");
 }
 function toggleBrush(which,checked){
-  rememberTick(which==="brushAM"?"Brush AM":"Brush PM");
   var was=dayQualifies(dayRecord(todayKey()));
   dayRecord(todayKey())[which]=checked;
   afterDayChange(was);
 }
 function toggleDrill(index,checked){
-  rememberTick("Drill "+(index+1));
   var was=dayQualifies(dayRecord(todayKey()));
   var beforeProgress=monthlyChallengeProgress(new Date());
   dayRecord(todayKey()).drills[index]=checked;
@@ -3578,28 +3574,6 @@ function toggleDrill(index,checked){
   }
 }
 
-/* Undo last checklist tick: snapshot today's record before a change. */
-var LAST_TICK_KEY="radhika-last-tick-v1";
-function rememberTick(label){
-  try{
-    window.localStorage.setItem(LAST_TICK_KEY,JSON.stringify({
-      date:todayKey(),label:label,day:JSON.parse(JSON.stringify(dayRecord(todayKey())))
-    }));
-  }catch(e){}
-}
-function lastTick(){
-  try{
-    var parsed=JSON.parse(window.localStorage.getItem(LAST_TICK_KEY)||"null");
-    return parsed&&parsed.date===todayKey()&&parsed.day?parsed:null;
-  }catch(e){return null;}
-}
-function undoLastTick(){
-  var snap=lastTick();if(!snap)return;
-  cashState.days[todayKey()]=snap.day;
-  try{window.localStorage.removeItem(LAST_TICK_KEY);}catch(e){}
-  saveCash();renderCashAll();
-  toast("Undone: <b>"+escHTML(snap.label||"last tick")+"</b> is back how it was.");
-}
 function renderWeeklySummary(){
   var el=$("weeklySummary");if(!el)return;
   var mon=mondayOf(new Date()),keys=[];
@@ -3621,12 +3595,6 @@ function renderWeeklySummary(){
     (gift.cards.length?" ("+gift.cards.map(function(c){return escHTML(c.store)+" "+money(c.balanceCents);}).join(" · ")+")":"")+
     " · gift-card spent this week <b>"+money(giftSpent)+"</b> · reloaded <b>"+money(giftReloaded)+"</b>.<br>"+
     "Cash saved + gift cards together: <b>"+money(cashSaved+giftTotal)+"</b> (gift cards stay separate from cash/jars).";
-  var undoBtn=$("undoLastTickBtn"),snap=lastTick();
-  if(undoBtn){
-    undoBtn.classList.toggle("hidden",!snap);
-    if(snap)undoBtn.textContent="Undo last tick: "+(snap.label||"checklist change");
-    undoBtn.onclick=undoLastTick;
-  }
 }
 
 /* ---- wishlist: starts empty, Radhika builds it herself ----
