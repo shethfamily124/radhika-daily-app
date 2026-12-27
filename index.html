@@ -775,6 +775,11 @@ nav .tab{flex:1 1 auto;text-align:center}
       <p id="todayDate">Loading today…</p>
       <p>Do <strong>all 4</strong> today and you earn <strong>50 cents</strong>. Cash is <strong>paid weekly on Sunday</strong> — a perfect week is <strong>$3.50</strong>. Miss one item and today earns $0, so finish the list!</p>
     </div>
+    <div class="panel hidden" id="monthlyAppReview" style="border:3px solid var(--gold)">
+      <h3>App check-in day</h3>
+      <p style="font-weight:900;line-height:1.6">Once a month, you get to be the app designer. What should we change, add, or make more fun? Tell Dad one idea for your app today.</p>
+      <button class="ghostbtn" id="monthlyAppReviewDismiss" type="button">Got it</button>
+    </div>
     <div class="progress" role="progressbar" aria-label="Today's checklist progress" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0" id="todayProgressBar"><i id="todayProgressFill"></i></div>
     <div class="checklist" id="todayChecklist"></div>
     <div class="todaystatus" id="todayStatus" role="status" aria-live="polite"></div>
@@ -5395,6 +5400,18 @@ function initPersonalityQuizzes(){
   });
 }
 function renderFunPanel(){
+
+  var reviewBanner=$("monthlyAppReview");
+  if(reviewBanner){
+    var now=new Date(),reviewKey=now.getFullYear()+"-"+(now.getMonth()+1),dismissed=false;
+    try{dismissed=window.localStorage.getItem("radhika-monthly-app-review-v1")===reviewKey;}catch(e){}
+    reviewBanner.classList.toggle("hidden",now.getDate()!==15||dismissed);
+    var dismissBtn=$("monthlyAppReviewDismiss");
+    if(dismissBtn)dismissBtn.onclick=function(){
+      try{window.localStorage.setItem("radhika-monthly-app-review-v1",reviewKey);}catch(e){}
+      reviewBanner.classList.add("hidden");
+    };
+  }
   var theme="lavender",confettiStyle="rainbow";
   try{
     theme=window.localStorage.getItem("radhika-app-theme-v1")||"lavender";
