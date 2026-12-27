@@ -900,6 +900,102 @@ nav .tab{flex:1 1 auto;text-align:center}
           </div>
           <button class="ghostbtn" id="sequenceStart" type="button">Start beam sequence</button>
         </div>
+
+        <div style="background:var(--card2);border:2px solid var(--line);border-radius:20px;padding:16px">
+          <h4 style="margin:0 0 8px">Watercolor studio</h4>
+          <p style="font-weight:800;color:var(--muted)">Paint soft watercolor blobs. Pick a color and drag.</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">
+            <button class="tab" type="button" data-watercolor="#f4516c">Pink</button>
+            <button class="tab" type="button" data-watercolor="#0d9488">Teal</button>
+            <button class="tab" type="button" data-watercolor="#7c6bd9">Lavender</button>
+            <button class="tab" type="button" data-watercolor="#f5b301">Gold</button>
+            <button class="tab" type="button" data-watercolor="#38bdf8">Blue</button>
+          </div>
+          <canvas id="watercolorCanvas" width="520" height="340" style="width:100%;height:220px;background:#fffdf7;border:2px solid var(--line);border-radius:16px;touch-action:none"></canvas>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+            <button class="ghostbtn" id="watercolorClear" type="button">Clear</button>
+            <button class="ghostbtn" id="watercolorSave" type="button">Save painting</button>
+          </div>
+        </div>
+        <div style="background:var(--card2);border:2px solid var(--line);border-radius:20px;padding:16px">
+          <h4 style="margin:0 0 8px">Wallpaper studio</h4>
+          <label style="font-weight:900">Name or words <input id="wallpaperText" value="Radhika" maxlength="24" style="width:100%;box-sizing:border-box;padding:12px;border:2px solid var(--line);border-radius:12px;font:inherit;margin:6px 0"></label>
+          <canvas id="wallpaperCanvas" width="390" height="620" style="width:180px;max-width:100%;height:286px;border:2px solid var(--line);border-radius:22px;display:block;margin:10px auto"></canvas>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="ghostbtn" id="wallpaperShuffle" type="button">Shuffle design</button>
+            <button class="ghostbtn" id="wallpaperSave" type="button">Save wallpaper</button>
+          </div>
+        </div>
+        <div style="background:var(--card2);border:2px solid var(--line);border-radius:20px;padding:16px">
+          <h4 style="margin:0 0 8px">Sticker maker</h4>
+          <label style="font-weight:900">Sticker words <input id="stickerText" value="You got this!" maxlength="28" style="width:100%;box-sizing:border-box;padding:12px;border:2px solid var(--line);border-radius:12px;font:inherit;margin:6px 0"></label>
+          <canvas id="stickerCanvas" width="520" height="360" style="width:100%;height:200px;border:2px dashed var(--line);border-radius:16px"></canvas>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+            <button class="ghostbtn" id="stickerShuffle" type="button">Shuffle sticker</button>
+            <button class="ghostbtn" id="stickerSave" type="button">Save sticker</button>
+          </div>
+        </div>
+        <div style="background:var(--card2);border:2px solid var(--line);border-radius:20px;padding:16px">
+          <h4 style="margin:0 0 8px">GIF maker</h4>
+          <label style="font-weight:900">GIF words <input id="gifText" value="Star power!" maxlength="24" style="width:100%;box-sizing:border-box;padding:12px;border:2px solid var(--line);border-radius:12px;font:inherit;margin:6px 0"></label>
+          <canvas id="gifCanvas" width="520" height="340" style="width:100%;height:210px;border:2px solid var(--line);border-radius:16px"></canvas>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+            <button class="ghostbtn" id="gifPlay" type="button">Play animation</button>
+            <button class="ghostbtn" id="gifSave" type="button">Save animation</button>
+          </div>
+          <p id="gifStatus" style="font-weight:800;color:var(--muted)"></p>
+        </div>
+        <div style="background:var(--card2);border:2px solid var(--line);border-radius:20px;padding:16px">
+          <h4 style="margin:0 0 8px">Voice changer</h4>
+          <p style="font-weight:800;color:var(--muted)">Record a short voice clip, then play it silly, slow, or chipmunk.</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">
+            <button class="ghostbtn" id="voiceRecord" type="button">Record</button>
+            <button class="ghostbtn" id="voiceStop" type="button">Stop</button>
+            <button class="tab" type="button" data-voice-rate="0.65">Slow</button>
+            <button class="tab" type="button" data-voice-rate="1">Normal</button>
+            <button class="tab" type="button" data-voice-rate="1.7">Chipmunk</button>
+          </div>
+          <audio id="voiceAudio" controls style="width:100%"></audio>
+          <p id="voiceStatus" style="font-weight:800;color:var(--muted)"></p>
+        </div>
+        <div style="background:var(--card2);border:2px solid var(--line);border-radius:20px;padding:16px">
+          <h4 style="margin:0 0 8px">Sound board</h4>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <button class="ghostbtn" type="button" data-sound="cheer">Cheer</button>
+            <button class="ghostbtn" type="button" data-sound="applause">Applause</button>
+            <button class="ghostbtn" type="button" data-sound="boing">Boing</button>
+            <button class="ghostbtn" type="button" data-sound="sparkle">Sparkle</button>
+            <button class="ghostbtn" type="button" data-sound="drum">Drumroll</button>
+            <button class="ghostbtn" type="button" data-sound="fanfare">Fanfare</button>
+          </div>
+        </div>
+        <div style="background:var(--card2);border:2px solid var(--line);border-radius:20px;padding:16px">
+          <h4 style="margin:0 0 8px">Dance move randomizer</h4>
+          <p id="danceMove" style="font-family:Fredoka,sans-serif;font-size:26px;min-height:70px">Tap spin for a dance combo.</p>
+          <button class="ghostbtn" id="danceSpin" type="button">Spin dance combo</button>
+        </div>
+        <div style="background:var(--card2);border:2px solid var(--line);border-radius:20px;padding:16px">
+          <h4 style="margin:0 0 8px">Gymnastics pose challenge</h4>
+          <p id="poseChallenge" style="font-family:Fredoka,sans-serif;font-size:26px;min-height:70px">Tap for a pose. Hold it safely.</p>
+          <p id="poseTimer" style="font-weight:900"></p>
+          <button class="ghostbtn" id="poseSpin" type="button">New pose challenge</button>
+        </div>
+        <div style="background:var(--card2);border:2px solid var(--line);border-radius:20px;padding:16px">
+          <h4 style="margin:0 0 8px">Balance challenge</h4>
+          <p style="font-weight:800;color:var(--muted)">Stand on one foot near a wall. Start, balance, stop when your foot touches down.</p>
+          <p id="balanceTime" style="font-family:Fredoka,sans-serif;font-size:42px;margin:10px 0">0.0s</p>
+          <p id="balanceBest" style="font-weight:900"></p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="ghostbtn" id="balanceStart" type="button">Start balance</button>
+            <button class="ghostbtn" id="balanceStop" type="button">Stop</button>
+          </div>
+        </div>
+        <div style="background:var(--card2);border:2px solid var(--line);border-radius:20px;padding:16px;grid-column:span 2">
+          <h4 style="margin:0 0 8px">Skill bingo</h4>
+          <p id="bingoStatus" style="font-weight:800;color:var(--muted)">Tap skills as you practice them. Get 5 in a row.</p>
+          <div id="skillBingo" style="display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin:12px 0"></div>
+          <button class="ghostbtn" id="bingoReset" type="button">New bingo card</button>
+        </div>
         <div style="background:var(--card2);border:2px solid var(--line);border-radius:20px;padding:16px">
           <h4 style="margin:0 0 8px">Personality quizzes</h4>
           <p style="font-weight:800;color:var(--muted)">7 quizzes this week. New ones every Monday. Answer 5 questions, get your result.</p>
@@ -5405,6 +5501,152 @@ function initPersonalityQuizzes(){
     wrap.appendChild(btn);
   });
 }
+
+function downloadCanvas(canvas,name){
+  var a=document.createElement("a");a.download=name;a.href=canvas.toDataURL("image/png");a.click();
+}
+function initMoreGames(){
+  var wc=$("watercolorCanvas");
+  if(wc&&!wc.dataset.bound){
+    wc.dataset.bound="1";var wctx=wc.getContext("2d"),painting=false,color="#f4516c";
+    wctx.fillStyle="#fffdf7";wctx.fillRect(0,0,wc.width,wc.height);
+    document.querySelectorAll("[data-watercolor]").forEach(function(b){b.onclick=function(){color=b.getAttribute("data-watercolor");};});
+    function pos(e){var r=wc.getBoundingClientRect();return{x:(e.clientX-r.left)*wc.width/r.width,y:(e.clientY-r.top)*wc.height/r.height};}
+    function blob(e){var p=pos(e);for(var i=0;i<7;i++){wctx.globalAlpha=0.10;wctx.fillStyle=color;wctx.beginPath();wctx.ellipse(p.x+(Math.random()-0.5)*34,p.y+(Math.random()-0.5)*34,18+Math.random()*28,12+Math.random()*22,Math.random()*3,0,7);wctx.fill();}wctx.globalAlpha=1;}
+    wc.addEventListener("pointerdown",function(e){painting=true;wc.setPointerCapture(e.pointerId);blob(e);});
+    wc.addEventListener("pointermove",function(e){if(painting)blob(e);});
+    wc.addEventListener("pointerup",function(){painting=false;});
+    $("watercolorClear").onclick=function(){wctx.fillStyle="#fffdf7";wctx.fillRect(0,0,wc.width,wc.height);};
+    $("watercolorSave").onclick=function(){downloadCanvas(wc,"radhika-watercolor.png");};
+  }
+  var wall=$("wallpaperCanvas"),wallSeed=0;
+  function drawWallpaper(){
+    if(!wall)return;var c=wall.getContext("2d"),palettes=[["#f4516c","#7c6bd9"],["#0d9488","#38bdf8"],["#f5b301","#f4516c"],["#7c6bd9","#38bdf8"]],pal=palettes[wallSeed%palettes.length];
+    var g=c.createLinearGradient(0,0,0,wall.height);g.addColorStop(0,pal[0]);g.addColorStop(1,pal[1]);c.fillStyle=g;c.fillRect(0,0,wall.width,wall.height);
+    c.fillStyle="rgba(255,255,255,.75)";
+    for(var i=0;i<42;i++){c.beginPath();c.arc((i*83+wallSeed*37)%wall.width,(i*127+wallSeed*53)%wall.height,3+(i%4)*2,0,7);c.fill();}
+    c.fillStyle="#fff";c.textAlign="center";c.font="700 54px Fredoka,sans-serif";
+    c.fillText(($("wallpaperText").value||"Radhika").slice(0,18),wall.width/2,wall.height/2);
+    c.font="700 92px Fredoka,sans-serif";c.fillText("★",wall.width/2,wall.height/2-92);
+  }
+  if(wall&&!wall.dataset.bound){wall.dataset.bound="1";drawWallpaper();$("wallpaperText").addEventListener("input",drawWallpaper);$("wallpaperShuffle").onclick=function(){wallSeed++;drawWallpaper();};$("wallpaperSave").onclick=function(){downloadCanvas(wall,"radhika-wallpaper.png");};}
+  var sticker=$("stickerCanvas"),stickerSeed=0;
+  function drawSticker(){
+    if(!sticker)return;var c=sticker.getContext("2d"),colors=["#f4516c","#0d9488","#7c6bd9","#f5b301"],col=colors[stickerSeed%colors.length];
+    c.clearRect(0,0,sticker.width,sticker.height);c.fillStyle="#fff";c.strokeStyle=col;c.lineWidth=14;
+    c.beginPath();c.roundRect(35,55,sticker.width-70,sticker.height-110,55);c.fill();c.stroke();
+    c.fillStyle=col;c.textAlign="center";c.font="700 58px Fredoka,sans-serif";
+    c.fillText("★",sticker.width/2,145);c.font="700 44px Fredoka,sans-serif";
+    c.fillText(($("stickerText").value||"You got this!").slice(0,24),sticker.width/2,225);
+  }
+  if(sticker&&!sticker.dataset.bound){sticker.dataset.bound="1";drawSticker();$("stickerText").addEventListener("input",drawSticker);$("stickerShuffle").onclick=function(){stickerSeed++;drawSticker();};$("stickerSave").onclick=function(){downloadCanvas(sticker,"radhika-sticker.png");};}
+  var gif=$("gifCanvas"),gifFrame=0,gifInterval=null;
+  function drawGif(){
+    if(!gif)return;var c=gif.getContext("2d");c.fillStyle="#23265d";c.fillRect(0,0,gif.width,gif.height);
+    c.fillStyle="#ffd166";c.textAlign="center";c.font="700 86px Fredoka,sans-serif";
+    c.fillText("★",gif.width/2,145+Math.sin(gifFrame/3)*34);
+    c.fillStyle="#fff";c.font="700 46px Fredoka,sans-serif";
+    c.fillText(($("gifText").value||"Star power!").slice(0,22),gif.width/2,270);
+  }
+  if(gif&&!gif.dataset.bound){
+    gif.dataset.bound="1";drawGif();
+    $("gifText").addEventListener("input",drawGif);
+    $("gifPlay").onclick=function(){
+      if(gifInterval)clearInterval(gifInterval);
+      gifInterval=setInterval(function(){gifFrame++;drawGif();if(gifFrame>36){clearInterval(gifInterval);gifInterval=null;}},90);
+    };
+    $("gifSave").onclick=function(){
+      if(!gif.captureStream||typeof MediaRecorder==="undefined"){downloadCanvas(gif,"radhika-animation-frame.png");$("gifStatus").textContent="Saved a frame. Animation saving is not supported in this browser.";return;}
+      var chunks=[],rec=new MediaRecorder(gif.captureStream(12));
+      rec.ondataavailable=function(e){chunks.push(e.data);};
+      rec.onstop=function(){
+        var a=document.createElement("a");a.download="radhika-animation.webm";a.href=URL.createObjectURL(new Blob(chunks,{type:"video/webm"}));a.click();
+        $("gifStatus").textContent="Animation saved.";
+      };
+      rec.start();$("gifPlay").onclick();setTimeout(function(){rec.stop();},3400);
+    };
+  }
+  var recorder=null,voiceChunks=[];
+  if($("voiceRecord")&&!$("voiceRecord").dataset.bound){
+    $("voiceRecord").dataset.bound="1";
+    $("voiceRecord").onclick=function(){
+      if(!navigator.mediaDevices||typeof MediaRecorder==="undefined"){$("voiceStatus").textContent="Recording is not supported in this browser.";return;}
+      navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
+        voiceChunks=[];recorder=new MediaRecorder(stream);
+        recorder.ondataavailable=function(e){voiceChunks.push(e.data);};
+        recorder.onstop=function(){stream.getTracks().forEach(function(t){t.stop();});$("voiceAudio").src=URL.createObjectURL(new Blob(voiceChunks,{type:"audio/webm"}));$("voiceStatus").textContent="Recorded! Pick Slow, Normal, or Chipmunk, then press play.";};
+        recorder.start();$("voiceStatus").textContent="Recording… tap Stop when done.";
+      }).catch(function(){$("voiceStatus").textContent="Microphone permission was not allowed.";});
+    };
+    $("voiceStop").onclick=function(){if(recorder&&recorder.state==="recording")recorder.stop();};
+    document.querySelectorAll("[data-voice-rate]").forEach(function(b){b.onclick=function(){$("voiceAudio").playbackRate=+b.getAttribute("data-voice-rate");$("voiceAudio").play();};});
+  }
+  document.querySelectorAll("[data-sound]").forEach(function(b){
+    if(b.dataset.bound)return;b.dataset.bound="1";
+    b.onclick=function(){
+      var kind=b.getAttribute("data-sound");
+      if(kind==="cheer"||kind==="applause"){for(var i=0;i<10;i++)beep(500+Math.random()*700,0.08,i*0.07);}
+      else if(kind==="boing"){beep(180,0.18,0);beep(320,0.18,0.12);beep(520,0.22,0.24);}
+      else if(kind==="sparkle"){beep(1046,0.12,0);beep(1318,0.12,0.1);beep(1568,0.18,0.2);}
+      else if(kind==="drum"){for(var j=0;j<14;j++)beep(120,0.05,j*0.07);}
+      else{beep(523,0.16,0);beep(659,0.16,0.16);beep(784,0.16,0.32);beep(1046,0.3,0.48);}
+    };
+  });
+  if($("danceSpin")&&!$("danceSpin").dataset.bound){
+    $("danceSpin").dataset.bound="1";
+    $("danceSpin").onclick=function(){
+      var moves=["spin","jump","clap","step-touch","arm wave","kick","turn","pose","shimmy","leap"];
+      $("danceMove").textContent=[0,1,2].map(function(){return moves[Math.floor(Math.random()*moves.length)];}).join(" → ");
+      confetti();
+    };
+  }
+  var poseInterval=null;
+  if($("poseSpin")&&!$("poseSpin").dataset.bound){
+    $("poseSpin").dataset.bound="1";
+    $("poseSpin").onclick=function(){
+      var poses=["Arabesque","Tuck sit","Straddle stretch","Bridge shape","Lunge pose","Relevé balance","Split leap shape","Handstand shape against wall","Pike fold","Star jump pose"];
+      $("poseChallenge").textContent=poses[Math.floor(Math.random()*poses.length)];
+      var left=20;$("poseTimer").textContent="Hold safely: "+left+" seconds";
+      if(poseInterval)clearInterval(poseInterval);
+      poseInterval=setInterval(function(){left--;$("poseTimer").textContent=left>0?"Hold safely: "+left+" seconds":"Done! Nice pose.";if(left<=0){clearInterval(poseInterval);confetti();}},1000);
+    };
+  }
+  var balanceStartTime=0,balanceInterval=null;
+  function showBalanceBest(){var best=0;try{best=+window.localStorage.getItem("radhika-balance-best-v1")||0;}catch(e){}$("balanceBest").textContent=best?"Best: "+best.toFixed(1)+"s":"";}
+  if($("balanceStart")&&!$("balanceStart").dataset.bound){
+    $("balanceStart").dataset.bound="1";showBalanceBest();
+    $("balanceStart").onclick=function(){
+      balanceStartTime=Date.now();
+      if(balanceInterval)clearInterval(balanceInterval);
+      balanceInterval=setInterval(function(){$("balanceTime").textContent=((Date.now()-balanceStartTime)/1000).toFixed(1)+"s";},100);
+    };
+    $("balanceStop").onclick=function(){
+      if(!balanceInterval)return;clearInterval(balanceInterval);balanceInterval=null;
+      var secs=(Date.now()-balanceStartTime)/1000;$("balanceTime").textContent=secs.toFixed(1)+"s";
+      var best=0;try{best=+window.localStorage.getItem("radhika-balance-best-v1")||0;}catch(e){}
+      if(secs>best){try{window.localStorage.setItem("radhika-balance-best-v1",String(secs));}catch(e){}}
+      showBalanceBest();confetti();
+    };
+  }
+  function buildBingo(){
+    var skills=["Leaps","Turns","Handstand","Bridge","Splits","Tuck jumps","Pike fold","Relevé","Arabesque","Cartwheel shape","Hollow hold","Arch hold","Toe point","Arm waves","Beam walk line","Jump combo","Stretch","Core hold","Dance pose","Balance","Flexibility","Form check","Skill drill","Finish pose"];
+    skills=skills.sort(function(){return Math.random()-0.5;});skills.splice(12,0,"FREE");
+    var board=$("skillBingo");board.innerHTML="";
+    skills.forEach(function(skill,index){
+      var b=document.createElement("button");b.type="button";b.className="ghostbtn";b.textContent=skill;b.style.minHeight="64px";b.style.padding="6px";b.style.fontSize="13px";
+      if(skill==="FREE"){b.disabled=true;b.style.background="var(--gold)";}
+      b.onclick=function(){
+        b.dataset.marked=b.dataset.marked?"":"1";b.style.background=b.dataset.marked?"var(--teal)":"";b.style.color=b.dataset.marked?"#fff":"";
+        var marked=Array.prototype.map.call(board.children,function(x){return x.textContent==="FREE"||!!x.dataset.marked;});
+        var lines=[[0,1,2,3,4],[5,6,7,8,9],[10,11,12,13,14],[15,16,17,18,19],[20,21,22,23,24],[0,5,10,15,20],[1,6,11,16,21],[2,7,12,17,22],[3,8,13,18,23],[4,9,14,19,24],[0,6,12,18,24],[4,8,12,16,20]];
+        if(lines.some(function(line){return line.every(function(i){return marked[i];});})){$("bingoStatus").textContent="BINGO! Five in a row!";confetti();}
+      };
+      board.appendChild(b);
+    });
+    $("bingoStatus").textContent="Tap skills as you practice them. Get 5 in a row.";
+  }
+  if($("skillBingo")&&!$("skillBingo").dataset.bound){$("skillBingo").dataset.bound="1";buildBingo();$("bingoReset").onclick=buildBingo;}
+}
 function renderFunPanel(){
 
   var reviewBanner=$("monthlyAppReview");
@@ -5596,7 +5838,7 @@ function initArcade(){
     };
   }
 }
-  initArcade();initPersonalityQuizzes();
+  initArcade();initPersonalityQuizzes();initMoreGames();
   var badgeDefs=[
     {name:"7-Day Streak",icon:"7",got:currentStreak()>=7,how:"7 perfect days in a row"},
     {name:"First $5 Saved",icon:"$5",got:savedAvailableCents()>=500,how:"Save $5 cash"},
