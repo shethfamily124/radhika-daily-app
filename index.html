@@ -946,30 +946,6 @@ nav .tab{flex:1 1 auto;text-align:center}
           <p id="gifStatus" style="font-weight:800;color:var(--muted)"></p>
         </div>
         <div style="background:var(--card2);border:2px solid var(--line);border-radius:20px;padding:16px">
-          <h4 style="margin:0 0 8px">Voice changer</h4>
-          <p style="font-weight:800;color:var(--muted)">Record a short voice clip, then play it silly, slow, or chipmunk.</p>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">
-            <button class="ghostbtn" id="voiceRecord" type="button">Record</button>
-            <button class="ghostbtn" id="voiceStop" type="button">Stop</button>
-            <button class="tab" type="button" data-voice-rate="0.65">Slow</button>
-            <button class="tab" type="button" data-voice-rate="1">Normal</button>
-            <button class="tab" type="button" data-voice-rate="1.7">Chipmunk</button>
-          </div>
-          <audio id="voiceAudio" controls style="width:100%"></audio>
-          <p id="voiceStatus" style="font-weight:800;color:var(--muted)"></p>
-        </div>
-        <div style="background:var(--card2);border:2px solid var(--line);border-radius:20px;padding:16px">
-          <h4 style="margin:0 0 8px">Sound board</h4>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-            <button class="ghostbtn" type="button" data-sound="cheer">Cheer</button>
-            <button class="ghostbtn" type="button" data-sound="applause">Applause</button>
-            <button class="ghostbtn" type="button" data-sound="boing">Boing</button>
-            <button class="ghostbtn" type="button" data-sound="sparkle">Sparkle</button>
-            <button class="ghostbtn" type="button" data-sound="drum">Drumroll</button>
-            <button class="ghostbtn" type="button" data-sound="fanfare">Fanfare</button>
-          </div>
-        </div>
-        <div style="background:var(--card2);border:2px solid var(--line);border-radius:20px;padding:16px">
           <h4 style="margin:0 0 8px">Dance move randomizer</h4>
           <p id="danceMove" style="font-family:Fredoka,sans-serif;font-size:26px;min-height:70px">Tap spin for a dance combo.</p>
           <button class="ghostbtn" id="danceSpin" type="button">Spin dance combo</button>
@@ -5435,36 +5411,7 @@ function missingLabels(d){
 var reactionTimer=null,reactionStart=0,reactionWaiting=false;
 var drillTimerSeconds=30,drillTimerLeft=30,drillTimerInterval=null;
 
-var personalityQuizPool=[
-["What gymnastics event are you?",["Vault — fast and brave","Bars — strong and swingy","Beam — calm and focused","Floor — expressive and musical"]],
-["What leotard style are you?",["Sparkle Star","Pastel Dream","Bold Power","Classic Clean"]],
-["What snack are you?",["Popcorn","Fruit Cup","Chips","Cookie"]],
-["What superpower are you?",["Flying","Invisibility","Super Strength","Healing"]],
-["What season are you?",["Summer","Spring","Fall","Winter"]],
-["What animal are you?",["Cheetah","Bunny","Owl","Panda"]],
-["What color are you?",["Hot Pink","Lavender","Teal","Gold"]],
-["What drink are you?",["Bubble Tea","Lemonade","Smoothie","Hot Chocolate"]],
-["What movie genre are you?",["Adventure","Comedy","Mystery","Musical"]],
-["What school subject are you?",["Math","Art","Science","Reading"]],
-["What vacation are you?",["Beach Trip","City Trip","Mountain Cabin","Theme Park"]],
-["What hairstyle are you?",["High Ponytail","Braids","Sleek Bun","Loose Waves"]],
-["What nail design are you?",["Glitter","Pastel","French Tips","Bright Colors"]],
-["What room style are you?",["Cozy Corner","Pink Dream","Sporty Space","Artist Studio"]],
-["What playlist vibe are you?",["Pump-Up Pop","Chill Acoustic","Dance Party","Movie Soundtrack"]],
-["What ice cream flavor are you?",["Strawberry","Mint Chip","Cookies and Cream","Mango"]],
-["What board game are you?",["Uno","Clue","Candy Land","Chess"]],
-["What flower are you?",["Sunflower","Rose","Tulip","Daisy"]],
-["What weather are you?",["Sunny","Rainbow After Rain","Windy","Snowy"]],
-["What dessert are you?",["Cupcake","Brownie","Fruit Tart","Ice Cream Sundae"]],
-["What gymnastics skill are you?",["Leap","Handstand","Turn","Tuck Jump"]]
-];
-var personalityQuizQuestions=[
-["Pick a weekend plan:",["Big adventure","Hang out with friends","Quiet cozy time","Make something fun"]],
-["Your friends say you are:",["Brave","Sweet","Calm","Funny"]],
-["Pick a color:",["Hot pink","Lavender","Teal","Gold"]],
-["Your vibe is:",["Bold","Cute","Focused","Sparkly"]],
-["Pick a snack:",["Chips","Fruit","Smoothie","Cupcake"]]
-];
+var personalityQuizPool=[["What gymnastics event are you?", ["Vault \u2014 fast and brave", "Bars \u2014 strong and swingy", "Beam \u2014 calm and focused", "Floor \u2014 expressive and musical"], [["Pick a warm-up:", ["Sprint", "Pull-ups", "Balance line", "Dance stretch"]], ["Meet moment you want:", ["One huge jump", "Flying swing", "Steady series", "Big performance"]], ["Pick a skill:", ["Front handspring", "Clear hip", "Leap series", "Tumbling pass"]], ["Your strength is:", ["Power", "Grip", "Focus", "Expression"]], ["Pick a finish:", ["Stick it", "Big dismount", "Graceful pose", "Final dance pose"]]]], ["What leotard style are you?", ["Sparkle Star", "Pastel Dream", "Bold Power", "Classic Clean"], [["Pick colors:", ["Pink + silver", "Lavender + mint", "Black + hot pink", "Navy + white"]], ["Pick pattern:", ["Stars", "Flowers", "Lightning", "Stripes"]], ["Hair accessory:", ["Glitter scrunchie", "Bow", "Cool jacket", "Simple tie"]], ["Meet vibe:", ["Shine", "Sweet", "Fierce", "Focused"]], ["Pick shoes:", ["Sparkly sneakers", "Pastel flats", "High-tops", "Clean white sneakers"]]]], ["What snack are you?", ["Popcorn", "Fruit Cup", "Chips", "Cookie"], [["Movie snack:", ["Popcorn", "Strawberries", "Chips", "Cookies"]], ["After practice:", ["Shareable", "Juicy", "Crunchy", "Cozy"]], ["Pick drink:", ["Soda", "Smoothie", "Lemonade", "Milk"]], ["Flavor:", ["Buttery", "Fresh", "Salty", "Sweet"]], ["Snack size:", ["Big bowl", "Small cup", "Grab bag", "Warm plate"]]]], ["What superpower are you?", ["Flying", "Invisibility", "Super Strength", "Healing"], [["Use power to:", ["Travel", "Sneak", "Lift", "Help"]], ["Hero place:", ["Sky", "Hideout", "Gym", "Garden"]], ["Hero symbol:", ["Wing", "Moon", "Star", "Heart"]], ["Friends call you for:", ["Fun", "A plan", "Backup", "Comfort"]], ["Costume color:", ["Sky blue", "Black", "Red", "Green"]]]], ["What season are you?", ["Summer", "Spring", "Fall", "Winter"], [["Pick weather:", ["Sunny", "Breezy", "Crisp", "Snowy"]], ["Pick activity:", ["Swim", "Picnic", "Leaf jump", "Sled"]], ["Pick drink:", ["Lemonade", "Berry smoothie", "Apple cider", "Hot cocoa"]], ["Pick outfit:", ["Shorts", "Light dress", "Sweater", "Coat"]], ["Pick smell:", ["Sunscreen", "Flowers", "Pumpkin", "Pine"]]]], ["What animal are you?", ["Cheetah", "Bunny", "Owl", "Panda"], [["Move like:", ["Sprint", "Hop", "Glide", "Roll"]], ["Pick home:", ["Savanna", "Garden", "Tree", "Bamboo forest"]], ["Pick food:", ["Meat", "Carrots", "Berries", "Bamboo"]], ["Friends say:", ["Fast", "Cute", "Wise", "Chill"]], ["Pick time:", ["Morning run", "Daytime play", "Night", "Nap time"]]]], ["What color are you?", ["Hot Pink", "Lavender", "Teal", "Gold"], [["Pick room:", ["Pink pop", "Soft purple", "Ocean teal", "Sunny gold"]], ["Pick flower:", ["Rose", "Lavender", "Hydrangea", "Sunflower"]], ["Pick mood:", ["Excited", "Dreamy", "Calm", "Happy"]], ["Pick outfit accent:", ["Neon", "Pastel", "Jewel tone", "Metallic"]], ["Pick sky:", ["Sunset pink", "Twilight purple", "Clear teal", "Golden hour"]]]], ["What drink are you?", ["Bubble Tea", "Lemonade", "Smoothie", "Hot Chocolate"], [["Pick cup:", ["Tall with straw", "Glass pitcher", "Blender cup", "Mug"]], ["Pick flavor:", ["Taro", "Lemon", "Berry", "Chocolate"]], ["Pick topping:", ["Boba", "Mint", "Granola", "Marshmallow"]], ["Drink when:", ["Shopping", "Hot day", "After practice", "Cold night"]], ["Pick color:", ["Purple", "Yellow", "Pink", "Brown"]]]], ["What movie genre are you?", ["Adventure", "Comedy", "Mystery", "Musical"], [["Pick setting:", ["Jungle", "School", "Old mansion", "Stage"]], ["Pick hero:", ["Explorer", "Funny friend", "Detective", "Singer"]], ["Pick problem:", ["Treasure hunt", "Silly mix-up", "Missing clue", "Big show"]], ["Pick ending:", ["Victory", "Laughs", "Twist", "Final song"]], ["Pick snack:", ["Popcorn", "Candy", "Chips", "Cupcake"]]]], ["What school subject are you?", ["Math", "Art", "Science", "Reading"], [["Pick tool:", ["Calculator", "Paintbrush", "Microscope", "Book"]], ["Pick project:", ["Puzzle", "Poster", "Experiment", "Story"]], ["Pick classroom:", ["Numbers wall", "Color wall", "Lab", "Library"]], ["You like:", ["Solving", "Creating", "Discovering", "Imagining"]], ["Pick homework:", ["Problems", "Drawing", "Report", "Chapter"]]]], ["What vacation are you?", ["Beach Trip", "City Trip", "Mountain Cabin", "Theme Park"], [["Pack first:", ["Swimsuit", "Sneakers", "Hoodie", "Sunglasses"]], ["Pick view:", ["Ocean", "Skyline", "Mountains", "Roller coaster"]], ["Pick food:", ["Ice cream", "Pizza", "S'mores", "Funnel cake"]], ["Pick activity:", ["Swim", "Shop", "Hike", "Rides"]], ["Pick souvenir:", ["Shell", "Postcard", "Pinecone", "Plush"]]]], ["What hairstyle are you?", ["High Ponytail", "Braids", "Sleek Bun", "Loose Waves"], [["Meet hair:", ["High pony", "Braids", "Bun", "Waves"]], ["Pick accessory:", ["Scrunchie", "Beads", "Gel", "Clip"]], ["Hair vibe:", ["Sporty", "Cute", "Neat", "Flowy"]], ["Pick color tie:", ["Pink", "Purple", "Black", "Gold"]], ["Getting ready time:", ["Fast", "Fun", "Careful", "Relaxed"]]]], ["What nail design are you?", ["Glitter", "Pastel", "French Tips", "Bright Colors"], [["Pick polish:", ["Glitter pink", "Baby lavender", "Clear white", "Neon coral"]], ["Pick design:", ["Stars", "Flowers", "Clean tips", "Rainbow"]], ["Nail shape:", ["Round", "Oval", "Square", "Almond"]], ["Pick occasion:", ["Party", "School", "Meet", "Vacation"]], ["Pick top coat:", ["Sparkle", "Matte", "Shiny", "Jelly"]]]], ["What room style are you?", ["Cozy Corner", "Pink Dream", "Sporty Space", "Artist Studio"], [["Pick bed:", ["Blanket fort", "Pink bedding", "Team colors", "Colorful quilt"]], ["Wall decor:", ["Fairy lights", "Posters", "Medals", "Artwork"]], ["Pick chair:", ["Beanbag", "Vanity stool", "Desk chair", "Art stool"]], ["Room smell:", ["Vanilla", "Strawberry", "Fresh laundry", "Paint"]], ["Pick corner:", ["Reading nook", "Makeup desk", "Trophy shelf", "Craft table"]]]], ["What playlist vibe are you?", ["Pump-Up Pop", "Chill Acoustic", "Dance Party", "Movie Soundtrack"], [["Press play when:", ["Before meet", "Homework", "With friends", "Movie night"]], ["Pick tempo:", ["Fast", "Slow", "Bouncy", "Dramatic"]], ["Pick instrument:", ["Drums", "Guitar", "Synth", "Piano"]], ["Sing along:", ["Loud", "Soft", "Dance", "Act it out"]], ["Pick cover:", ["Neon", "Sunset", "Confetti", "Film poster"]]]], ["What ice cream flavor are you?", ["Strawberry", "Mint Chip", "Cookies and Cream", "Mango"], [["Pick cone:", ["Waffle", "Cup", "Chocolate cone", "Sugar cone"]], ["Pick topping:", ["Sprinkles", "Chocolate chips", "Cookie crumbs", "Fruit"]], ["Flavor mood:", ["Sweet", "Cool", "Cozy", "Tropical"]], ["Pick color:", ["Pink", "Green", "White", "Orange"]], ["Eat it:", ["Park", "Movie", "Couch", "Beach"]]]], ["What board game are you?", ["Uno", "Clue", "Candy Land", "Chess"], [["Pick piece:", ["Wild card", "Detective", "Gingerbread", "Queen"]], ["Win by:", ["Luck", "Clues", "Sweet path", "Strategy"]], ["Pick board:", ["Cards", "Mansion", "Candy trail", "Checkered"]], ["Play with:", ["Everyone", "Mystery fans", "Little kids", "Thinkers"]], ["Game vibe:", ["Chaotic", "Sneaky", "Cute", "Smart"]]]], ["What flower are you?", ["Sunflower", "Rose", "Tulip", "Daisy"], [["Pick garden:", ["Sunny field", "Rose bush", "Spring bed", "Meadow"]], ["Pick color:", ["Yellow", "Red", "Pink", "White"]], ["Flower vibe:", ["Happy", "Elegant", "Fresh", "Sweet"]], ["Pick vase:", ["Mason jar", "Crystal", "Pastel", "Basket"]], ["Give it to:", ["Friend", "Mom", "Teacher", "Yourself"]]]], ["What weather are you?", ["Sunny", "Rainbow After Rain", "Windy", "Snowy"], [["Look outside:", ["Blue sky", "Rainbow", "Leaves flying", "Snow falling"]], ["Wear:", ["Sunglasses", "Rain boots", "Jacket", "Scarf"]], ["Do:", ["Swim", "Puddle jump", "Fly kite", "Build snowman"]], ["Drink:", ["Lemonade", "Tea", "Cider", "Cocoa"]], ["Mood:", ["Bright", "Hopeful", "Wild", "Cozy"]]]], ["What dessert are you?", ["Cupcake", "Brownie", "Fruit Tart", "Ice Cream Sundae"], [["Pick topping:", ["Frosting", "Chocolate chips", "Berries", "Cherry"]], ["Dessert size:", ["Mini", "Square", "Slice", "Big bowl"]], ["Pick flavor:", ["Vanilla", "Chocolate", "Lemon", "Strawberry"]], ["Serve with:", ["Sprinkles", "Milk", "Mint", "Whipped cream"]], ["Occasion:", ["Birthday", "Movie night", "Tea party", "Summer"]]]], ["What gymnastics skill are you?", ["Leap", "Handstand", "Turn", "Tuck Jump"], [["Pick movement:", ["Fly across floor", "Upside down", "Spin", "Jump high"]], ["Practice focus:", ["Split shape", "Straight arms", "Spot", "Knees up"]], ["Pick event:", ["Floor", "Bars", "Beam", "Vault"]], ["Skill vibe:", ["Graceful", "Strong", "Elegant", "Powerful"]], ["Finish with:", ["Pose", "Stick", "Relev\u00e9", "Landing"]]]]];
 function weeklyPersonalityQuizzes(){
   var monday=mondayOf(new Date());
   var weekNumber=Math.floor(monday.getTime()/(7*24*60*60*1000));
@@ -5482,14 +5429,14 @@ function initPersonalityQuizzes(){
       var index=0,scores=[0,0,0,0];
       function showQuestion(){
         var box=$("quizBox");
-        if(index>=personalityQuizQuestions.length){
+        if(index>=quizData[2].length){
           var winner=scores.indexOf(Math.max.apply(null,scores));
           box.innerHTML='<p style="font-family:Fredoka,sans-serif;font-size:24px;margin:8px 0">You are: '+escHTML(quizData[1][winner])+'!</p><button class="ghostbtn" type="button" id="quizRetake">Retake quiz</button>';
           confetti();
           $("quizRetake").onclick=function(){btn.onclick();};
           return;
         }
-        var q=personalityQuizQuestions[index];
+        var q=quizData[2][index];
         box.innerHTML='<p style="font-weight:900">'+escHTML(quizData[0])+'<br>Question '+(index+1)+' of 5: '+escHTML(q[0])+'</p>'+
           '<div style="display:grid;gap:8px">'+q[1].map(function(a,i){return '<button class="ghostbtn" type="button" data-quiz-answer="'+i+'" style="text-align:left">'+escHTML(a)+'</button>';}).join("")+'</div>';
         box.querySelectorAll("[data-quiz-answer]").forEach(function(answerBtn){
