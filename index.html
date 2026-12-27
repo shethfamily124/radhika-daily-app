@@ -993,7 +993,7 @@ nav .tab{flex:1 1 auto;text-align:center}
         <div style="background:var(--card2);border:2px solid var(--line);border-radius:20px;padding:16px;grid-column:1/-1">
           <h4 style="margin:0 0 8px">Skill bingo</h4>
           <p id="bingoStatus" style="font-weight:800;color:var(--muted)">Tap skills as you practice them. Get 5 in a row.</p>
-          <div id="skillBingo" style="display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin:12px 0"></div>
+          <div id="skillBingo" style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin:12px auto;width:100%;max-width:680px"></div>
           <button class="ghostbtn" id="bingoReset" type="button">New bingo card</button>
         </div>
         <div style="background:var(--card2);border:2px solid var(--line);border-radius:20px;padding:16px">
@@ -5633,7 +5633,7 @@ function initMoreGames(){
     skills=skills.sort(function(){return Math.random()-0.5;});skills.splice(12,0,"FREE");
     var board=$("skillBingo");board.innerHTML="";
     skills.forEach(function(skill,index){
-      var b=document.createElement("button");b.type="button";b.className="ghostbtn";b.textContent=skill;b.style.minHeight="64px";b.style.padding="6px";b.style.fontSize="13px";
+      var b=document.createElement("button");b.type="button";b.className="ghostbtn";b.textContent=skill;b.style.minHeight="64px";b.style.padding="4px";b.style.fontSize="12px";b.style.width="100%";b.style.minWidth="0";b.style.overflowWrap="anywhere";
       if(skill==="FREE"){b.disabled=true;b.style.background="var(--gold)";}
       b.onclick=function(){
         b.dataset.marked=b.dataset.marked?"":"1";b.style.background=b.dataset.marked?"var(--teal)":"";b.style.color=b.dataset.marked?"#fff":"";
