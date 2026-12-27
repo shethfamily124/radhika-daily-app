@@ -777,8 +777,14 @@ nav .tab{flex:1 1 auto;text-align:center}
     </div>
     <div class="panel hidden" id="monthlyAppReview" style="border:3px solid var(--gold)">
       <h3>App check-in day</h3>
-      <p style="font-weight:900;line-height:1.6">Once a month, you get to be the app designer. What should we change, add, or make more fun? Tell Dad one idea for your app today.</p>
-      <button class="ghostbtn" id="monthlyAppReviewDismiss" type="button">Got it</button>
+      <p style="font-weight:900;line-height:1.6">Once a month, you get to be the app designer. What should we change, add, or make more fun? Type your idea below and submit it.</p>
+      <label for="monthlyAppReviewText" style="font-weight:900">Your app idea</label>
+      <textarea id="monthlyAppReviewText" rows="4" maxlength="1000" placeholder="I want to change/add..." style="width:100%;box-sizing:border-box;margin:8px 0;padding:14px;border:2px solid var(--line);border-radius:16px;font:inherit"></textarea>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="ghostbtn" id="monthlyAppReviewSubmit" type="button">Submit idea</button>
+        <button class="ghostbtn" id="monthlyAppReviewDismiss" type="button">No idea this month</button>
+      </div>
+      <p style="color:var(--muted);font-weight:800">After Submit, Mail will open with your idea ready — tap Send there so it goes to Sheth.</p>
     </div>
     <div class="progress" role="progressbar" aria-label="Today's checklist progress" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0" id="todayProgressBar"><i id="todayProgressFill"></i></div>
     <div class="checklist" id="todayChecklist"></div>
@@ -5410,6 +5416,20 @@ function renderFunPanel(){
     if(dismissBtn)dismissBtn.onclick=function(){
       try{window.localStorage.setItem("radhika-monthly-app-review-v1",reviewKey);}catch(e){}
       reviewBanner.classList.add("hidden");
+    };
+    var submitBtn=$("monthlyAppReviewSubmit");
+    if(submitBtn)submitBtn.onclick=function(){
+      var text=($("monthlyAppReviewText").value||"").trim();
+      if(!text){toast("Type your app idea first.");return;}
+      try{
+        window.localStorage.setItem("radhika-monthly-app-review-v1",reviewKey);
+        window.localStorage.setItem("radhika-monthly-app-review-last-v1",JSON.stringify({month:reviewKey,text:text,submittedAt:new Date().toISOString()}));
+      }catch(e){}
+      reviewBanner.classList.add("hidden");
+      var subject=encodeURIComponent("Radhika app review — "+reviewKey);
+      var body=encodeURIComponent("Radhika's monthly app review idea:\n\n"+text+"\n\nPlease notify Hansal and ask whether he wants this change made. Do not change the app until Hansal approves.");
+      window.location.href="mailto:sheth@muse.ai?subject="+subject+"&body="+body;
+      toast("Idea submitted — tap Send in Mail so Sheth receives it.");
     };
   }
   var theme="lavender",confettiStyle="rainbow";
