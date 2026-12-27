@@ -918,34 +918,6 @@ nav .tab{flex:1 1 auto;text-align:center}
           </div>
         </div>
         <div style="background:var(--card2);border:2px solid var(--line);border-radius:20px;padding:16px">
-          <h4 style="margin:0 0 8px">Wallpaper studio</h4>
-          <label style="font-weight:900">Name or words <input id="wallpaperText" value="Radhika" maxlength="24" style="width:100%;box-sizing:border-box;padding:12px;border:2px solid var(--line);border-radius:12px;font:inherit;margin:6px 0"></label>
-          <canvas id="wallpaperCanvas" width="390" height="620" style="width:180px;max-width:100%;height:286px;border:2px solid var(--line);border-radius:22px;display:block;margin:10px auto"></canvas>
-          <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <button class="ghostbtn" id="wallpaperShuffle" type="button">Shuffle design</button>
-            <button class="ghostbtn" id="wallpaperSave" type="button">Save wallpaper</button>
-          </div>
-        </div>
-        <div style="background:var(--card2);border:2px solid var(--line);border-radius:20px;padding:16px">
-          <h4 style="margin:0 0 8px">Sticker maker</h4>
-          <label style="font-weight:900">Sticker words <input id="stickerText" value="You got this!" maxlength="28" style="width:100%;box-sizing:border-box;padding:12px;border:2px solid var(--line);border-radius:12px;font:inherit;margin:6px 0"></label>
-          <canvas id="stickerCanvas" width="520" height="360" style="width:100%;height:200px;border:2px dashed var(--line);border-radius:16px"></canvas>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
-            <button class="ghostbtn" id="stickerShuffle" type="button">Shuffle sticker</button>
-            <button class="ghostbtn" id="stickerSave" type="button">Save sticker</button>
-          </div>
-        </div>
-        <div style="background:var(--card2);border:2px solid var(--line);border-radius:20px;padding:16px">
-          <h4 style="margin:0 0 8px">GIF maker</h4>
-          <label style="font-weight:900">GIF words <input id="gifText" value="Star power!" maxlength="24" style="width:100%;box-sizing:border-box;padding:12px;border:2px solid var(--line);border-radius:12px;font:inherit;margin:6px 0"></label>
-          <canvas id="gifCanvas" width="520" height="340" style="width:100%;height:210px;border:2px solid var(--line);border-radius:16px"></canvas>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
-            <button class="ghostbtn" id="gifPlay" type="button">Play animation</button>
-            <button class="ghostbtn" id="gifSave" type="button">Save animation</button>
-          </div>
-          <p id="gifStatus" style="font-weight:800;color:var(--muted)"></p>
-        </div>
-        <div style="background:var(--card2);border:2px solid var(--line);border-radius:20px;padding:16px">
           <h4 style="margin:0 0 8px">Dance move randomizer</h4>
           <p id="danceMove" style="font-family:Fredoka,sans-serif;font-size:26px;min-height:70px">Tap spin for a dance combo.</p>
           <button class="ghostbtn" id="danceSpin" type="button">Spin dance combo</button>
@@ -5468,36 +5440,77 @@ function initMoreGames(){
   }
   var wall=$("wallpaperCanvas"),wallSeed=0;
   function drawWallpaper(){
-    if(!wall)return;var c=wall.getContext("2d"),palettes=[["#f4516c","#7c6bd9"],["#0d9488","#38bdf8"],["#f5b301","#f4516c"],["#7c6bd9","#38bdf8"]],pal=palettes[wallSeed%palettes.length];
+    if(!wall)return;var c=wall.getContext("2d"),palettes=[["#f4516c","#7c6bd9"],["#0d9488","#38bdf8"],["#f5b301","#f4516c"],["#7c6bd9","#38bdf8"],["#111827","#7c6bd9"],["#fff7ed","#fbcfe8"]],pal=palettes[wallSeed%palettes.length],design=$("wallpaperDesign")?$("wallpaperDesign").value:"stars";
     var g=c.createLinearGradient(0,0,0,wall.height);g.addColorStop(0,pal[0]);g.addColorStop(1,pal[1]);c.fillStyle=g;c.fillRect(0,0,wall.width,wall.height);
-    c.fillStyle="rgba(255,255,255,.75)";
-    for(var i=0;i<42;i++){c.beginPath();c.arc((i*83+wallSeed*37)%wall.width,(i*127+wallSeed*53)%wall.height,3+(i%4)*2,0,7);c.fill();}
-    c.fillStyle="#fff";c.textAlign="center";c.font="700 54px Fredoka,sans-serif";
-    c.fillText(($("wallpaperText").value||"Radhika").slice(0,18),wall.width/2,wall.height/2);
-    c.font="700 92px Fredoka,sans-serif";c.fillText("★",wall.width/2,wall.height/2-92);
+    c.textAlign="center";
+    if(design==="checker"){
+      for(var y=0;y<10;y++)for(var x=0;x<6;x++){if((x+y)%2===0){c.fillStyle="rgba(255,255,255,.28)";c.fillRect(x*65,y*62,65,62);}}
+    }else if(design==="waves"){
+      for(var w=0;w<7;w++){c.strokeStyle="rgba(255,255,255,"+(0.25+w*0.08)+")";c.lineWidth=18;c.beginPath();for(var px=0;px<=wall.width;px+=10){var py=70+w*78+Math.sin(px/45+w)*24;px===0?c.moveTo(px,py):c.lineTo(px,py);}c.stroke();}
+    }else if(design==="blobs"){
+      for(var b=0;b<18;b++){c.globalAlpha=.32;c.fillStyle=["#fff","#ffd166","#f4516c","#38bdf8"][b%4];c.beginPath();c.ellipse((b*97+wallSeed*41)%wall.width,(b*149)%wall.height,55+(b%3)*28,38+(b%4)*18,b,0,7);c.fill();}c.globalAlpha=1;
+    }else{
+      var icons=design==="hearts"?["♥","♡"]:design==="gym"?["★","●","▲","♥"]:["★","✦","·"];
+      c.fillStyle="rgba(255,255,255,.85)";
+      for(var i=0;i<54;i++){c.font="700 "+(18+(i%4)*10)+"px Fredoka,sans-serif";c.fillText(icons[i%icons.length],(i*83+wallSeed*37)%wall.width,(i*127+wallSeed*53)%wall.height);}
+    }
+    c.fillStyle="rgba(255,255,255,.92)";c.beginPath();c.roundRect(28,wall.height/2-92,wall.width-56,184,34);c.fill();
+    c.fillStyle="#23265d";c.font="700 92px Fredoka,sans-serif";c.fillText(design==="hearts"?"♥":design==="gym"?"★":"✦",wall.width/2,wall.height/2-18);
+    c.font="700 48px Fredoka,sans-serif";c.fillText(($("wallpaperText").value||"Radhika").slice(0,18),wall.width/2,wall.height/2+58);
   }
-  if(wall&&!wall.dataset.bound){wall.dataset.bound="1";drawWallpaper();$("wallpaperText").addEventListener("input",drawWallpaper);$("wallpaperShuffle").onclick=function(){wallSeed++;drawWallpaper();};$("wallpaperSave").onclick=function(){downloadCanvas(wall,"radhika-wallpaper.png");};}
+  if(wall&&!wall.dataset.bound){wall.dataset.bound="1";drawWallpaper();$("wallpaperText").addEventListener("input",drawWallpaper);$("wallpaperDesign").addEventListener("change",drawWallpaper);$("wallpaperShuffle").onclick=function(){wallSeed++;drawWallpaper();};$("wallpaperSave").onclick=function(){downloadCanvas(wall,"radhika-wallpaper.png");};}
   var sticker=$("stickerCanvas"),stickerSeed=0;
   function drawSticker(){
-    if(!sticker)return;var c=sticker.getContext("2d"),colors=["#f4516c","#0d9488","#7c6bd9","#f5b301"],col=colors[stickerSeed%colors.length];
-    c.clearRect(0,0,sticker.width,sticker.height);c.fillStyle="#fff";c.strokeStyle=col;c.lineWidth=14;
-    c.beginPath();c.roundRect(35,55,sticker.width-70,sticker.height-110,55);c.fill();c.stroke();
-    c.fillStyle=col;c.textAlign="center";c.font="700 58px Fredoka,sans-serif";
-    c.fillText("★",sticker.width/2,145);c.font="700 44px Fredoka,sans-serif";
-    c.fillText(($("stickerText").value||"You got this!").slice(0,24),sticker.width/2,225);
+    if(!sticker)return;var c=sticker.getContext("2d"),colors=["#f4516c","#0d9488","#7c6bd9","#f5b301","#38bdf8"],col=colors[stickerSeed%colors.length],shape=$("stickerShape")?$("stickerShape").value:"badge";
+    c.clearRect(0,0,sticker.width,sticker.height);c.fillStyle="#fff";c.strokeStyle=col;c.lineWidth=14;c.textAlign="center";
+    c.beginPath();
+    if(shape==="star"){
+      for(var i=0;i<10;i++){var ang=-Math.PI/2+i*Math.PI/5,rad=i%2?105:165,x=sticker.width/2+Math.cos(ang)*rad,y=sticker.height/2+Math.sin(ang)*rad;i===0?c.moveTo(x,y):c.lineTo(x,y);}c.closePath();
+    }else if(shape==="heart"){
+      c.moveTo(sticker.width/2,310);c.bezierCurveTo(80,210,105,55,205,55);c.bezierCurveTo(245,55,260,85,sticker.width/2,115);c.bezierCurveTo(275,85,290,55,330,55);c.bezierCurveTo(430,55,455,210,sticker.width/2,310);
+    }else if(shape==="cloud"){
+      c.arc(170,205,72,Math.PI*0.5,Math.PI*1.5);c.arc(255,145,88,Math.PI,Math.PI*1.95);c.arc(355,205,72,Math.PI*1.5,Math.PI*0.5);c.closePath();
+    }else if(shape==="ticket"){
+      c.roundRect(45,85,sticker.width-90,190,28);
+    }else if(shape==="speech"){
+      c.roundRect(55,55,sticker.width-110,220,48);c.moveTo(170,275);c.lineTo(145,335);c.lineTo(235,275);
+    }else{
+      c.arc(sticker.width/2,sticker.height/2,150,0,7);
+    }
+    c.fill();c.stroke();
+    if(shape==="ticket"){c.setLineDash([8,8]);c.beginPath();c.moveTo(390,95);c.lineTo(390,265);c.stroke();c.setLineDash([]);}
+    c.fillStyle=col;c.font="700 54px Fredoka,sans-serif";c.fillText(shape==="heart"?"♥":"★",sticker.width/2,150);
+    c.font="700 40px Fredoka,sans-serif";
+    var words=($("stickerText").value||"You got this!").slice(0,28);
+    c.fillText(words,sticker.width/2,225,sticker.width-130);
   }
-  if(sticker&&!sticker.dataset.bound){sticker.dataset.bound="1";drawSticker();$("stickerText").addEventListener("input",drawSticker);$("stickerShuffle").onclick=function(){stickerSeed++;drawSticker();};$("stickerSave").onclick=function(){downloadCanvas(sticker,"radhika-sticker.png");};}
+  if(sticker&&!sticker.dataset.bound){sticker.dataset.bound="1";drawSticker();$("stickerText").addEventListener("input",drawSticker);$("stickerShape").addEventListener("change",drawSticker);$("stickerShuffle").onclick=function(){stickerSeed++;drawSticker();};$("stickerSave").onclick=function(){downloadCanvas(sticker,"radhika-sticker.png");};}
   var gif=$("gifCanvas"),gifFrame=0,gifInterval=null;
   function drawGif(){
-    if(!gif)return;var c=gif.getContext("2d");c.fillStyle="#23265d";c.fillRect(0,0,gif.width,gif.height);
-    c.fillStyle="#ffd166";c.textAlign="center";c.font="700 86px Fredoka,sans-serif";
-    c.fillText("★",gif.width/2,145+Math.sin(gifFrame/3)*34);
-    c.fillStyle="#fff";c.font="700 46px Fredoka,sans-serif";
-    c.fillText(($("gifText").value||"Star power!").slice(0,22),gif.width/2,270);
+    if(!gif)return;var c=gif.getContext("2d"),anim=$("gifAnimation")?$("gifAnimation").value:"bounce",text=($("gifText").value||"Star power!").slice(0,22);
+    c.fillStyle=anim==="rainbow"?"#111827":"#23265d";c.fillRect(0,0,gif.width,gif.height);c.textAlign="center";
+    if(anim==="confetti"){
+      for(var i=0;i<70;i++){c.fillStyle=["#f4516c","#ffd166","#38bdf8","#7c6bd9","#34d399"][i%5];c.save();c.translate((i*73+gifFrame*9)%gif.width,(i*47+gifFrame*13)%gif.height);c.rotate(i+gifFrame/4);c.fillRect(-8,-3,16,6);c.restore();}
+    }
+    if(anim==="hearts"){
+      c.fillStyle="#f9a8d4";for(var h=0;h<18;h++){c.font="700 "+(28+(h%3)*16)+"px Fredoka,sans-serif";c.fillText("♥",(h*89)%gif.width,gif.height-((gifFrame*8+h*43)%gif.height));}
+    }
+    c.save();c.translate(gif.width/2,140);
+    if(anim==="spin")c.rotate(gifFrame/5);
+    if(anim==="bounce")c.translate(0,Math.sin(gifFrame/3)*34);
+    c.fillStyle="#ffd166";c.font="700 92px Fredoka,sans-serif";c.fillText(anim==="hearts"?"♥":"★",0,34);c.restore();
+    if(anim==="wave"){
+      c.font="700 46px Fredoka,sans-serif";
+      var startX=gif.width/2-c.measureText(text).width/2;
+      for(var j=0;j<text.length;j++){c.fillStyle=["#f4516c","#ffd166","#38bdf8","#34d399"][j%4];c.fillText(text[j],startX+j*28,270+Math.sin(gifFrame/3+j)*16);}
+    }else{
+      c.fillStyle=anim==="rainbow"?["#f4516c","#ffd166","#38bdf8","#34d399"][gifFrame%4]:"#fff";
+      c.font="700 46px Fredoka,sans-serif";c.fillText(text,gif.width/2,270);
+    }
   }
   if(gif&&!gif.dataset.bound){
     gif.dataset.bound="1";drawGif();
-    $("gifText").addEventListener("input",drawGif);
+    $("gifText").addEventListener("input",drawGif);$("gifAnimation").addEventListener("change",drawGif);
     $("gifPlay").onclick=function(){
       if(gifInterval)clearInterval(gifInterval);
       gifInterval=setInterval(function(){gifFrame++;drawGif();if(gifFrame>36){clearInterval(gifInterval);gifInterval=null;}},90);
