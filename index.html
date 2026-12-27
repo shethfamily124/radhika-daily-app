@@ -746,6 +746,7 @@ nav .tab{flex:1 1 auto;text-align:center}
   <nav aria-label="Radhika's Daily App sections">
     <button class="tab" data-view="today" aria-selected="true">Home</button>
     <button class="tab" data-view="quest" aria-selected="false">Probability Game</button>
+    <button class="tab" data-view="games" aria-selected="false">Games</button>
     <button class="tab" data-view="drills" aria-selected="false">Skill Tracker</button>
     <button class="tab" data-view="brush" aria-selected="false">Brush Teeth</button>
     <button class="tab" data-view="wishlist" aria-selected="false">Wishlist</button>
@@ -814,35 +815,6 @@ nav .tab{flex:1 1 auto;text-align:center}
         <button class="ghostbtn" id="reactionBtn" type="button">60-second fun break: reaction game</button>
       </div>
       <p id="reactionStatus" style="font-weight:900;line-height:1.55"></p>
-      <h3 style="margin-top:20px">Mini-game arcade</h3>
-      <p style="color:var(--muted);font-weight:800;line-height:1.55">Fun breaks only — arcade games do not earn money and do not change your 50¢ checklist.</p>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px">
-        <div style="background:var(--card2);border:2px solid var(--line);border-radius:20px;padding:16px">
-          <h4 style="margin:0 0 8px">Memory match</h4>
-          <p id="memoryStatus" style="font-weight:800;color:var(--muted)">Find all 6 pairs.</p>
-          <div id="memoryBoard" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0"></div>
-          <button class="ghostbtn" id="memoryStart" type="button">Start memory match</button>
-        </div>
-        <div style="background:var(--card2);border:2px solid var(--line);border-radius:20px;padding:16px">
-          <h4 style="margin:0 0 8px">Tap the star</h4>
-          <p id="tapStarStatus" style="font-weight:800;color:var(--muted)">Tap the moving star as many times as you can in 20 seconds.</p>
-          <div id="tapStarArena" style="position:relative;height:190px;background:var(--card);border:2px dashed var(--line);border-radius:16px;overflow:hidden;margin:12px 0">
-            <button id="tapStarBtn" type="button" aria-label="Tap the star" style="position:absolute;left:42%;top:38%;width:58px;height:58px;border-radius:50%;border:0;background:var(--gold);color:#5b4300;font-size:32px;font-weight:900">★</button>
-          </div>
-          <button class="ghostbtn" id="tapStarStart" type="button">Start tap the star</button>
-        </div>
-        <div style="background:var(--card2);border:2px solid var(--line);border-radius:20px;padding:16px">
-          <h4 style="margin:0 0 8px">Beam sequence</h4>
-          <p id="sequenceStatus" style="font-weight:800;color:var(--muted)">Watch the pads light up, then tap them in the same order.</p>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0">
-            <button class="ghostbtn" type="button" data-sequence-pad="0" style="height:64px;background:#ffd6e8">Pink</button>
-            <button class="ghostbtn" type="button" data-sequence-pad="1" style="height:64px;background:#d9f4ee">Teal</button>
-            <button class="ghostbtn" type="button" data-sequence-pad="2" style="height:64px;background:#e5defc">Lavender</button>
-            <button class="ghostbtn" type="button" data-sequence-pad="3" style="height:64px;background:#fff0bd">Gold</button>
-          </div>
-          <button class="ghostbtn" id="sequenceStart" type="button">Start beam sequence</button>
-        </div>
-      </div>
       <h3 style="margin-top:20px">Badge shelf</h3>
       <div id="collectibleBadges" class="badgeshelf"></div>
       <h3 style="margin-top:20px">Goal countdown</h3>
@@ -878,6 +850,56 @@ nav .tab{flex:1 1 auto;text-align:center}
           <li><span>Tap <b>Add</b> — done! Open it from the new Home Screen icon.</span></li>
         </ol>
         <p style="color:var(--muted);font-weight:800;line-height:1.55;margin:12px 0 0">Important: your checklist, cash and wishlist save <strong>in that browser / Home Screen app</strong>, so use the same one every day. If you switch browsers or devices, your saved days will not follow you.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ GAMES ============ -->
+  <section id="view-games" class="hidden">
+    <div class="section-head">
+      <h2>Games</h2>
+      <p>Mini-game arcade and personality quizzes. Fun breaks only — games do not earn money and do not change your 50¢ checklist.</p>
+    </div>
+    <div class="panel">
+      <h3 style="margin-top:20px">Mini-game arcade</h3>
+      <p style="color:var(--muted);font-weight:800;line-height:1.55">Fun breaks only — arcade games do not earn money and do not change your 50¢ checklist.</p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px">
+        <div style="background:var(--card2);border:2px solid var(--line);border-radius:20px;padding:16px">
+          <h4 style="margin:0 0 8px">Memory match</h4>
+          <p id="memoryStatus" style="font-weight:800;color:var(--muted)">Find all 6 pairs.</p>
+          <div id="memoryBoard" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0"></div>
+          <button class="ghostbtn" id="memoryStart" type="button">Start memory match</button>
+        </div>
+        <div style="background:var(--card2);border:2px solid var(--line);border-radius:20px;padding:16px">
+          <h4 style="margin:0 0 8px">Tap the star</h4>
+          <p id="tapStarStatus" style="font-weight:800;color:var(--muted)">Tap the moving star as many times as you can in 20 seconds.</p>
+          <div id="tapStarArena" style="position:relative;height:190px;background:var(--card);border:2px dashed var(--line);border-radius:16px;overflow:hidden;margin:12px 0">
+            <button id="tapStarBtn" type="button" aria-label="Tap the star" style="position:absolute;left:42%;top:38%;width:58px;height:58px;border-radius:50%;border:0;background:var(--gold);color:#5b4300;font-size:32px;font-weight:900">★</button>
+          </div>
+          <button class="ghostbtn" id="tapStarStart" type="button">Start tap the star</button>
+        </div>
+        <div style="background:var(--card2);border:2px solid var(--line);border-radius:20px;padding:16px">
+          <h4 style="margin:0 0 8px">Beam sequence</h4>
+          <p id="sequenceStatus" style="font-weight:800;color:var(--muted)">Watch the pads light up, then tap them in the same order.</p>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0">
+            <button class="ghostbtn" type="button" data-sequence-pad="0" style="height:64px;background:#ffd6e8">Pink</button>
+            <button class="ghostbtn" type="button" data-sequence-pad="1" style="height:64px;background:#d9f4ee">Teal</button>
+            <button class="ghostbtn" type="button" data-sequence-pad="2" style="height:64px;background:#e5defc">Lavender</button>
+            <button class="ghostbtn" type="button" data-sequence-pad="3" style="height:64px;background:#fff0bd">Gold</button>
+          </div>
+          <button class="ghostbtn" id="sequenceStart" type="button">Start beam sequence</button>
+        </div>
+        <div style="background:var(--card2);border:2px solid var(--line);border-radius:20px;padding:16px">
+          <h4 style="margin:0 0 8px">Personality quizzes</h4>
+          <p style="font-weight:800;color:var(--muted)">Pick a quiz, answer 5 questions, get your result.</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">
+            <button class="tab" type="button" data-quiz="event">What event are you?</button>
+            <button class="tab" type="button" data-quiz="leo">What leotard style are you?</button>
+            <button class="tab" type="button" data-quiz="snack">What snack are you?</button>
+            <button class="tab" type="button" data-quiz="power">What superpower are you?</button>
+          </div>
+          <div id="quizBox"><p style="font-weight:900">Choose a quiz to start.</p></div>
+        </div>
       </div>
     </div>
   </section>
@@ -2540,7 +2562,7 @@ function confetti(){
 
 /* ---------------- navigation ---------------- */
 function showView(name){
-  ["today","quest","drills","brush","wishlist","jars","giftcards","cash","lab","toolbox"].forEach(function(v){
+  ["today","quest","games","drills","brush","wishlist","jars","giftcards","cash","lab","toolbox"].forEach(function(v){
     $("view-"+v).classList.toggle("hidden",v!==name);
   });
   document.querySelectorAll("nav .tab").forEach(function(t){
@@ -5309,6 +5331,61 @@ function missingLabels(d){
 
 var reactionTimer=null,reactionStart=0,reactionWaiting=false;
 var drillTimerSeconds=30,drillTimerLeft=30,drillTimerInterval=null;
+
+var personalityQuizzes={
+ event:{title:"What gymnastics event are you?",results:{vault:"Vault — fast, brave, and you love a big moment.",bars:"Bars — strong, swingy, and always reaching higher.",beam:"Beam — calm, focused, and graceful under pressure.",floor:"Floor — expressive, musical, and you love to perform."},questions:[
+  ["Pick a weekend plan:",[["Race your friends","vault"],["Climb something tall","bars"],["Balance challenge","beam"],["Dance party","floor"]]],
+  ["Your friends say you are:",[["Brave","vault"],["Strong","bars"],["Calm","beam"],["Fun","floor"]]],
+  ["Pick a color:",[["Red","vault"],["Teal","bars"],["Lavender","beam"],["Pink sparkle","floor"]]],
+  ["At a meet you want:",[["One huge moment","vault"],["To fly","bars"],["To be steady","beam"],["To shine","floor"]]],
+  ["Pick a snack:",[["Energy bar","vault"],["Protein smoothie","bars"],["Fruit cup","beam"],["Cupcake","floor"]]]]},
+ leo:{title:"What leotard style are you?",results:{sparkle:"Sparkle Star — bright, shiny, and impossible to miss.",pastel:"Pastel Dream — soft colors and sweet style.",bold:"Bold Power — strong colors and confident energy.",classic:"Classic Clean — simple, neat, and timeless."},questions:[
+  ["Pick a color combo:",[["Pink + silver","sparkle"],["Lavender + mint","pastel"],["Black + hot pink","bold"],["Navy + white","classic"]]],
+  ["Your style is:",[["Extra","sparkle"],["Cute","pastel"],["Fierce","bold"],["Clean","classic"]]],
+  ["Pick an accessory:",[["Glitter scrunchie","sparkle"],["Bow","pastel"],["Cool jacket","bold"],["Simple hair tie","classic"]]],
+  ["Meet day vibe:",[["Shine bright","sparkle"],["Stay sweet","pastel"],["Beast mode","bold"],["Stay focused","classic"]]],
+  ["Pick a pattern:",[["Stars","sparkle"],["Flowers","pastel"],["Lightning","bold"],["Stripes","classic"]]]]},
+ snack:{title:"What snack are you?",results:{popcorn:"Popcorn — fun, shareable, and always at the party.",fruit:"Fruit Cup — fresh, sweet, and full of energy.",chips:"Chips — bold, crunchy, and a little salty.",cookie:"Cookie — warm, sweet, and everyone loves you."},questions:[
+  ["Movie night pick:",[["Popcorn","popcorn"],["Strawberries","fruit"],["Chips","chips"],["Cookies","cookie"]]],
+  ["You are most:",[["Fun","popcorn"],["Fresh","fruit"],["Bold","chips"],["Sweet","cookie"]]],
+  ["Pick a drink:",[["Soda","popcorn"],["Smoothie","fruit"],["Lemonade","chips"],["Milk","cookie"]]],
+  ["After practice you want:",[["Something shareable","popcorn"],["Something juicy","fruit"],["Something crunchy","chips"],["Something cozy","cookie"]]],
+  ["Pick a color:",[["Yellow","popcorn"],["Red","fruit"],["Orange","chips"],["Brown","cookie"]]]]},
+ power:{title:"What superpower are you?",results:{fly:"Flying — free, fast, and always exploring.",invisible:"Invisibility — sneaky, smart, and observant.",strong:"Super Strength — powerful and protective.",heal:"Healing — kind, calm, and you help everyone."},questions:[
+  ["Pick a power use:",[["Travel anywhere","fly"],["Sneak anywhere","invisible"],["Lift anything","strong"],["Help anyone","heal"]]],
+  ["Your hero style:",[["Adventurer","fly"],["Spy","invisible"],["Protector","strong"],["Helper","heal"]]],
+  ["Pick a place:",[["Sky","fly"],["Secret hideout","invisible"],["Gym","strong"],["Garden","heal"]]],
+  ["Friends need you when:",[["They want fun","fly"],["They need a plan","invisible"],["They need backup","strong"],["They feel sad","heal"]]],
+  ["Pick a symbol:",[["Wing","fly"],["Moon","invisible"],["Star","strong"],["Heart","heal"]]]]}
+};
+function initPersonalityQuizzes(){
+  document.querySelectorAll("[data-quiz]").forEach(function(btn){
+    if(btn.dataset.bound)return;btn.dataset.bound="1";
+    btn.onclick=function(){
+      var quiz=personalityQuizzes[btn.getAttribute("data-quiz")],index=0,scores={};
+      function showQuestion(){
+        var box=$("quizBox");
+        if(index>=quiz.questions.length){
+          var winner=Object.keys(scores).sort(function(a,b){return scores[b]-scores[a];})[0];
+          box.innerHTML='<p style="font-family:Fredoka,sans-serif;font-size:24px;margin:8px 0">'+escHTML(quiz.results[winner])+'</p><button class="ghostbtn" type="button" id="quizRetake">Retake quiz</button>';
+          confetti();
+          $("quizRetake").onclick=function(){btn.onclick();};
+          return;
+        }
+        var q=quiz.questions[index];
+        box.innerHTML='<p style="font-weight:900">'+escHTML(quiz.title)+'<br>Question '+(index+1)+' of '+quiz.questions.length+': '+escHTML(q[0])+'</p>'+
+          '<div style="display:grid;gap:8px">'+q[1].map(function(a,i){return '<button class="ghostbtn" type="button" data-quiz-answer="'+i+'" style="text-align:left">'+escHTML(a[0])+'</button>';}).join("")+'</div>';
+        box.querySelectorAll("[data-quiz-answer]").forEach(function(answerBtn){
+          answerBtn.onclick=function(){
+            var key=q[1][+answerBtn.getAttribute("data-quiz-answer")][1];
+            scores[key]=(scores[key]||0)+1;index++;showQuestion();
+          };
+        });
+      }
+      showQuestion();
+    };
+  });
+}
 function renderFunPanel(){
   var theme="lavender",confettiStyle="rainbow";
   try{
@@ -5474,7 +5551,7 @@ function initArcade(){
     };
   }
 }
-  initArcade();
+  initArcade();initPersonalityQuizzes();
   var badgeDefs=[
     {name:"7-Day Streak",icon:"7",got:currentStreak()>=7,how:"7 perfect days in a row"},
     {name:"First $5 Saved",icon:"$5",got:savedAvailableCents()>=500,how:"Save $5 cash"},
