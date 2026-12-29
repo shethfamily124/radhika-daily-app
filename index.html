@@ -4765,6 +4765,21 @@ function giftCardsTotalCents(){
 function giftCardById(id){
   return loadGiftCards().cards.filter(function(c){return c.id===id;})[0]||null;
 }
+function removeZeroGiftCards(){
+  var state=loadGiftCards(),zero=state.cards.filter(function(c){return c.balanceCents<=0;});
+  if(!zero.length)return [];
+  var zeroIds=zero.map(function(c){return c.id;});
+  state.cards=state.cards.filter(function(c){return c.balanceCents>0;});
+  saveGiftCards();
+  var items=loadWishlist(),changed=false;
+  items.forEach(function(r){
+    zeroIds.forEach(function(id){
+      if(r.payWith==="gift:"+id||r.payWith==="both:"+id){r.payWith="cash";changed=true;}
+    });
+  });
+  if(changed)saveWishlist();
+  return zero;
+}
 function giftSpentCents(){
   return loadGiftCards().txns.filter(function(t){return t.type==="spend";})
     .reduce(function(sum,t){return sum+t.amountCents;},0);
@@ -4808,6 +4823,7 @@ function refreshGiftSelects(){
   }
 }
 function renderGiftCards(){
+  removeZeroGiftCards();
   var state=loadGiftCards();
   var total=giftCardsTotalCents(),cash=savedAvailableCents();
   if($("homeGiftSummary")){
