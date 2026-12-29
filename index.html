@@ -3739,7 +3739,7 @@ function renderProductRewards(){
       (r.note?'<p class="pnote">'+escHTML(r.note)+"</p>":"")+
       '<span class="starsneeded">'+targetNote+"</span>"+
       '<span class="pnote">Saving time from now: <b>'+((pay.isGift?giftTotal:saved)>=r.priceCents?"covered now — 0 days to go":wishWeeksText(Math.ceil((r.priceCents-(pay.isGift?giftTotal:saved))/50))+" to go")+'</b> at 50¢/day ('+Math.max(0,Math.ceil((r.priceCents-(pay.isGift?giftTotal:saved))/50))+" perfect days from the "+money(pay.isGift?giftTotal:saved)+" you have now)</span>"+
-      '<span class="treatbar" role="progressbar" aria-label="Saved toward '+escHTML(r.name)+'" aria-valuemin="0" aria-valuemax="'+r.priceCents+'" aria-valuenow="'+Math.min(saved,r.priceCents)+'"><i style="width:'+t.pct+'%"></i></span>'+
+      '<span class="treatbar" role="progressbar" aria-label="Saved toward '+escHTML(r.name)+'" aria-valuemin="0" aria-valuemax="'+r.priceCents+'" aria-valuenow="'+Math.min(pay.balance,r.priceCents)+'"><i style="width:'+Math.min(100,Math.round(pay.balance/r.priceCents*100))+'%"></i></span>'+
       '<span class="pnote">'+(pay.isGift
         ?(giftTotal>=r.priceCents
           ?"✓ Your "+escHTML(pay.kind)+" ("+money(giftTotal)+", separate from cash) covers it — tap Bought it to record the gift-card spend!"
