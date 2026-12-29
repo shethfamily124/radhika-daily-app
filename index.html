@@ -746,7 +746,6 @@ nav .tab{flex:1 1 auto;text-align:center}
   <nav aria-label="Radhika's Daily App sections">
     <button class="tab" data-view="today" aria-selected="true">Home</button>
     <button class="tab" id="questTab" data-view="quest" aria-selected="false">Daily Math Game</button>
-    <button class="tab" data-view="games" aria-selected="false">Games</button>
     <button class="tab" data-view="drills" aria-selected="false">Skill Tracker</button>
     <button class="tab" data-view="brush" aria-selected="false">Brush Teeth</button>
     <button class="tab" data-view="wishlist" aria-selected="false">Wishlist</button>
@@ -833,97 +832,7 @@ nav .tab{flex:1 1 auto;text-align:center}
     </div>
     </section>
 
-  <!-- ============ GAMES ============ -->
-  <section id="view-games" class="hidden">
-    <div class="section-head">
-      <h2>Games</h2>
-      <p>Mini-game arcade and personality quizzes. Fun breaks only — games do not earn money and do not change your 50¢ checklist.</p>
-    </div>
-    <div class="panel">
-      <h3 style="margin-top:20px">Mini-game arcade</h3>
-      <p style="color:var(--muted);font-weight:800;line-height:1.55">Fun breaks only — arcade games do not earn money and do not change your 50¢ checklist.</p>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:14px">
-        <div style="background:var(--card2);border:2px solid var(--line);border-radius:20px;padding:16px;grid-column:1/-1">
-          <h4 style="margin:0 0 8px">Memory match</h4>
-          <p id="memoryStatus" style="font-weight:800;color:var(--muted)">Find all 6 pairs.</p>
-          <div id="memoryBoard" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px auto;max-width:560px;width:100%"></div>
-          <button class="ghostbtn" id="memoryStart" type="button">Start memory match</button>
-        </div>
-        <div style="background:var(--card2);border:2px solid var(--line);border-radius:20px;padding:16px;grid-column:1/-1">
-          <h4 style="margin:0 0 8px">Watercolor studio</h4>
-          <p style="font-weight:800;color:var(--muted)">Paint soft watercolor blobs. Pick a color and drag.</p>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">
-            <button class="tab" type="button" data-watercolor="#f4516c">Pink</button>
-            <button class="tab" type="button" data-watercolor="#0d9488">Teal</button>
-            <button class="tab" type="button" data-watercolor="#7c6bd9">Lavender</button>
-            <button class="tab" type="button" data-watercolor="#f5b301">Gold</button>
-            <button class="tab" type="button" data-watercolor="#38bdf8">Blue</button>
-          </div>
-          <canvas id="watercolorCanvas" width="520" height="340" style="width:100%;height:220px;background:#fffdf7;border:2px solid var(--line);border-radius:16px;touch-action:none"></canvas>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
-            <button class="ghostbtn" id="watercolorClear" type="button">Clear</button>
-            <button class="ghostbtn" id="watercolorSave" type="button">Save painting</button>
-          </div>
-        </div>
-        <div style="background:var(--card2);border:2px solid var(--line);border-radius:20px;padding:16px">
-          <h4 style="margin:0 0 8px">Tap the star</h4>
-          <p id="tapStarStatus" style="font-weight:800;color:var(--muted)">Tap the moving star as many times as you can in 20 seconds.</p>
-          <div id="tapStarArena" style="position:relative;height:190px;background:var(--card);border:2px dashed var(--line);border-radius:16px;overflow:hidden;margin:12px 0">
-            <button id="tapStarBtn" type="button" aria-label="Tap the star" style="position:absolute;left:42%;top:38%;width:58px;height:58px;border-radius:50%;border:0;background:var(--gold);color:#5b4300;font-size:32px;font-weight:900">★</button>
-          </div>
-          <button class="ghostbtn" id="tapStarStart" type="button">Start tap the star</button>
-        </div>
-        <div style="background:var(--card2);border:2px solid var(--line);border-radius:20px;padding:16px">
-          <h4 style="margin:0 0 8px">Beam sequence</h4>
-          <p id="sequenceStatus" style="font-weight:800;color:var(--muted)">Watch the pads light up, then tap them in the same order.</p>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0">
-            <button class="ghostbtn" type="button" data-sequence-pad="0" style="height:64px;background:#ffd6e8">Pink</button>
-            <button class="ghostbtn" type="button" data-sequence-pad="1" style="height:64px;background:#d9f4ee">Teal</button>
-            <button class="ghostbtn" type="button" data-sequence-pad="2" style="height:64px;background:#e5defc">Lavender</button>
-            <button class="ghostbtn" type="button" data-sequence-pad="3" style="height:64px;background:#fff0bd">Gold</button>
-          </div>
-          <button class="ghostbtn" id="sequenceStart" type="button">Start beam sequence</button>
-        </div>
-
-        <div style="background:var(--card2);border:2px solid var(--line);border-radius:20px;padding:16px">
-          <h4 style="margin:0 0 8px">Dance move randomizer</h4>
-          <p id="danceMove" style="font-family:Fredoka,sans-serif;font-size:26px;min-height:70px">Tap spin for a dance combo.</p>
-          <button class="ghostbtn" id="danceSpin" type="button">Spin dance combo</button>
-        </div>
-        <div style="background:var(--card2);border:2px solid var(--line);border-radius:20px;padding:16px">
-          <h4 style="margin:0 0 8px">Gymnastics pose challenge</h4>
-          <p id="poseChallenge" style="font-family:Fredoka,sans-serif;font-size:26px;min-height:70px">Tap for a pose. Hold it safely.</p>
-          <p id="poseTimer" style="font-weight:900"></p>
-          <button class="ghostbtn" id="poseSpin" type="button">New pose challenge</button>
-        </div>
-        <div style="background:var(--card2);border:2px solid var(--line);border-radius:20px;padding:16px">
-          <h4 style="margin:0 0 8px">Balance challenge</h4>
-          <p style="font-weight:800;color:var(--muted)">Stand on one foot near a wall. Start, balance, stop when your foot touches down.</p>
-          <p id="balanceTime" style="font-family:Fredoka,sans-serif;font-size:42px;margin:10px 0">0.0s</p>
-          <p id="balanceBest" style="font-weight:900"></p>
-          <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <button class="ghostbtn" id="balanceStart" type="button">Start balance</button>
-            <button class="ghostbtn" id="balanceStop" type="button">Stop</button>
-          </div>
-        </div>
-        <div style="background:var(--card2);border:2px solid var(--line);border-radius:20px;padding:16px;grid-column:1/-1">
-          <h4 style="margin:0 0 8px">Skill bingo</h4>
-          <p id="bingoStatus" style="font-weight:800;color:var(--muted)">Tap skills as you practice them. Get 5 in a row.</p>
-          <div id="skillBingo" style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin:12px auto;width:100%;max-width:680px"></div>
-          <button class="ghostbtn" id="bingoReset" type="button">New bingo card</button>
-        </div>
-        <div style="background:var(--card2);border:2px solid var(--line);border-radius:20px;padding:16px">
-          <h4 style="margin:0 0 8px">Personality quizzes</h4>
-          <p style="font-weight:800;color:var(--muted)">7 quizzes this week. New ones every Monday. Answer 5 questions, get your result.</p>
-          <p id="quizWeekNote" style="font-weight:900"></p>
-          <div id="quizButtons" style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0"></div>
-          <div id="quizBox"><p style="font-weight:900">Choose a quiz to start.</p></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ DRILLS: AT HOME EVERY DAY, 4-CATEGORY MIX ============ -->
+    <!-- ============ DRILLS: AT HOME EVERY DAY, 4-CATEGORY MIX ============ -->
   <section id="view-drills" class="hidden">
     <div class="section-head">
       <h2>Skill Tracker — At-Home Drills</h2>
