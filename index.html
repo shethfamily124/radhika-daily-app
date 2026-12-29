@@ -745,7 +745,7 @@ nav .tab{flex:1 1 auto;text-align:center}
   </header>
   <nav aria-label="Radhika's Daily App sections">
     <button class="tab" data-view="today" aria-selected="true">Home</button>
-    <button class="tab" data-view="quest" aria-selected="false">Probability Game</button>
+    <button class="tab" id="questTab" data-view="quest" aria-selected="false">Daily Math Game</button>
     <button class="tab" data-view="games" aria-selected="false">Games</button>
     <button class="tab" data-view="drills" aria-selected="false">Skill Tracker</button>
     <button class="tab" data-view="brush" aria-selected="false">Brush Teeth</button>
@@ -761,6 +761,7 @@ nav .tab{flex:1 1 auto;text-align:center}
     <span class="witem"><span><span class="num" id="walletToday">0/4</span> <span class="wlabel">today</span></span></span>
     <span class="witem"><span><span class="num" id="walletWeek">$0.00</span> <span class="wlabel">this week</span></span></span>
     <span class="witem"><span><span class="num" id="walletOwed">$0.00</span> <span class="wlabel">owed</span></span></span>
+    <span class="witem"><span><span class="num" id="walletTotal">$0.00</span> <span class="wlabel">total cash</span></span></span>
     <span class="witem"><span><span class="num" id="walletStreak">0</span> <span class="wlabel">day streak</span></span></span>
     <span class="walletprog" aria-label="Progress to a perfect $3.50 week">
       <span class="wp-row"><span id="walletWeekLabel">This week $0.00 of $3.50</span><span class="xpbar" role="progressbar" aria-label="Cash earned this week out of $3.50" aria-valuemin="0" aria-valuemax="350" aria-valuenow="0" id="walletWeekBar"><i id="walletWeekFill"></i></span></span>
@@ -789,18 +790,12 @@ nav .tab{flex:1 1 auto;text-align:center}
     <div class="progress" role="progressbar" aria-label="Today's checklist progress" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0" id="todayProgressBar"><i id="todayProgressFill"></i></div>
     <div class="checklist" id="todayChecklist"></div>
     <div class="todaystatus" id="todayStatus" role="status" aria-live="polite"></div>
-    <div class="todaystats">
-      <div class="scorebox total"><div class="sv" id="todaySaved">$0.00</div><div class="k">Cash saved<small>Total Saved · all jars + unallocated</small></div></div>
-      <div class="scorebox"><div class="sv" id="todayStreak">0</div><div class="k">Day streak<small>perfect 50¢ days in a row</small></div></div>
-      <div class="scorebox"><div class="sv" id="todayWeekEarned">$0.00</div><div class="k">Earned this week<small>max $3.50 · payday Sunday</small></div></div>
-      <div class="scorebox total"><div class="sv" id="todayOwed">$0.00</div><div class="k">Owed to you<small>unpaid cash carries over</small></div></div>
-    </div>
     <div class="panel">
       <h3>This week (Mon–Sun)</h3>
       <div class="weekstrip" id="todayWeek" aria-label="This week, Monday to Sunday"></div>
       <p style="color:var(--muted);font-weight:800;line-height:1.55;margin:14px 0 0">Green 50¢ days are paid on Sunday. Your checklist, streak and cash history are saved on this device by date, so they are still here when you come back tomorrow.</p>
     </div>
-    <div class="panel">
+    <div class="panel hidden" id="weeklySummaryPanel">
       <h3>Weekly summary</h3>
       <p id="weeklySummary" style="color:var(--muted);font-weight:800;line-height:1.65;margin:8px 0 0">Loading this week…</p>
     </div>
@@ -832,38 +827,11 @@ nav .tab{flex:1 1 auto;text-align:center}
       <div id="goalCountdown"></div>
     </div>
     <div class="panel">
-      <h3>Your savings jars</h3>
-      <p id="homeJarsSummary" style="color:var(--muted);font-weight:800;line-height:1.55;margin:8px 0 14px">Loading jars…</p>
-      <span style="display:flex;gap:10px;flex-wrap:wrap"><button class="ghostbtn" id="homeJarsBtn" type="button">Open Savings Jars &amp; Spending</button>
-      <button class="ghostbtn" id="homeDepositBtn" type="button">+ Add money I already have</button></span>
-    </div>
-    <div class="panel">
-      <h3>Gift cards <span style="color:var(--muted);font-size:16px">(separate from cash)</span></h3>
-      <p id="homeGiftSummary" style="color:var(--muted);font-weight:800;line-height:1.55;margin:8px 0 14px">Loading gift cards…</p>
-      <span style="display:flex;gap:10px;flex-wrap:wrap"><button class="ghostbtn" id="homeGiftBtn" type="button">Open Gift Cards</button>
-      <button class="ghostbtn" id="homeGiftAddBtn" type="button">+ Add a gift card</button></span>
-    </div>
-    <div class="panel">
       <h3>Your money stays when the app updates</h3>
       <p style="color:var(--muted);font-weight:800;line-height:1.55;margin:8px 0 14px">Changing or updating this app does <strong>not</strong> wipe your money. Your checklist, cash earned / owed / paid, savings jars, spends and wishlist are saved on this iPad, and updates keep using that same saved data. It only goes away if you switch to a different browser or device, or if Safari website data for this app is cleared — so always open it the same way, and keep a backup just in case.</p>
       <button class="ghostbtn" id="homeBackupBtn" type="button">Backup &amp; Restore my money</button>
     </div>
-    <div class="panel">
-      <h3>Put this app on your Home Screen</h3>
-      <p style="color:var(--muted);font-weight:800;line-height:1.55;margin:8px 0 14px">On iPhone or iPad, add Radhika's Daily App to your Home Screen so it opens like a real app, one tap every day.</p>
-      <button class="ghostbtn" id="homeScreenBtn" type="button" aria-expanded="false" aria-controls="homeScreenSteps">Add to Home Screen — show me how</button>
-      <div id="homeScreenSteps" class="hidden">
-        <ol class="steps">
-          <li><span>Open this app's link in <b>Safari</b> on the iPhone or iPad.</span></li>
-          <li><span>Tap the <b>Share</b> button (the square with an arrow pointing up).</span></li>
-          <li><span>Scroll down and tap <b>Add to Home Screen</b>.</span></li>
-          <li><span>Name it <b>Radhika's Daily App</b>.</span></li>
-          <li><span>Tap <b>Add</b> — done! Open it from the new Home Screen icon.</span></li>
-        </ol>
-        <p style="color:var(--muted);font-weight:800;line-height:1.55;margin:12px 0 0">Important: your checklist, cash and wishlist save <strong>in that browser / Home Screen app</strong>, so use the same one every day. If you switch browsers or devices, your saved days will not follow you.</p>
-      </div>
-    </div>
-  </section>
+    </section>
 
   <!-- ============ GAMES ============ -->
   <section id="view-games" class="hidden">
@@ -970,24 +938,6 @@ nav .tab{flex:1 1 auto;text-align:center}
         <div id="monthlyChallengeBar" style="height:100%;width:0%;background:var(--teal);border-radius:999px"></div>
       </div>
       <p id="monthlyChallengeBadge" style="font-weight:900"></p>
-      <p style="font-weight:900;margin:14px 0 8px">Today’s drill level</p>
-      <div class="labtabs" role="group" aria-label="Drill difficulty">
-        <button class="tab" type="button" data-drill-difficulty="easier" aria-selected="false">Easier</button>
-        <button class="tab" type="button" data-drill-difficulty="normal" aria-selected="true">Normal</button>
-        <button class="tab" type="button" data-drill-difficulty="harder" aria-selected="false">Harder</button>
-      </div>
-      <p id="drillDifficultyNote" style="color:var(--muted);font-weight:800;line-height:1.5"></p>
-    </div>
-    <div class="panel">
-      <h3>Drill timer</h3>
-      <p id="drillTimerDisplay" style="font-family:Fredoka,sans-serif;font-size:42px;margin:8px 0">0:30</p>
-      <div style="display:flex;gap:10px;flex-wrap:wrap">
-        <button class="tab" type="button" data-drill-timer="30">30 sec</button>
-        <button class="tab" type="button" data-drill-timer="60">60 sec</button>
-        <button class="ghostbtn" id="drillTimerStart" type="button">Start timer</button>
-        <button class="ghostbtn" id="drillTimerReset" type="button">Reset</button>
-      </div>
-      <p style="color:var(--muted);font-weight:800">Use it for holds. When it hits zero, it beeps if sound is on and shows Done.</p>
     </div>
     <div class="checklist" id="drillsToday"></div>
     <div class="todaystatus" id="drillsStatus" role="status" aria-live="polite"></div>
@@ -1028,7 +978,7 @@ nav .tab{flex:1 1 auto;text-align:center}
     <div id="homeScreen">
       <div class="hero">
         <div class="hero-card">
-          <span class="eyebrow">LEVEL 6 GYMNASTICS · AMC 8 PROBABILITY · DAILY 50¢</span>
+          <span class="eyebrow" id="weeklyTopicEyebrow">LEVEL 6 GYMNASTICS · AMC 8 PROBABILITY · DAILY 50¢</span>
           <h2>Ready, Radhika?<br>Stick it &amp; earn your <span class="hl">50¢</span></h2>
           <p class="lede">Ten meet-day challenges across vault, bars, beam and floor. <strong>Finishing the game</strong> ticks off item 1 of today's checklist — <strong>your score does not change the pay</strong>. Get all 10 right for a <strong>perfect game (score 15)</strong> and maximum bragging rights. Do the game, your 4 at-home drills (conditioning, flexibility, form and skill), and brush teeth morning + night to earn <strong>50¢ for the day, paid Sunday</strong>.</p>
           <div class="chips">
@@ -3243,7 +3193,7 @@ function drillsForDate(d){
       var pool=DRILL_BANK[cat.id].slice(info.focus*14,info.focus*14+14);
       dr=pool[(cat.offset+info.cycle*7+info.dow)%14];
     }
-    var dose=scaleDose(lighterDose(dr.dose),drillDifficultyForDate(d));
+    var dose=lighterDose(dr.dose);
     return{category:cat.id,categoryLabel:cat.label,title:dr.title,
       dose:dose,how:dr.how,easier:dr.easier,harder:dr.harder,
       detail:dose+" — "+dr.how};
@@ -3732,6 +3682,8 @@ function toggleDrill(index,checked){
 }
 
 function renderWeeklySummary(){
+  var panel=$("weeklySummaryPanel");
+  if(panel)panel.classList.toggle("hidden",new Date().getDay()!==0); /* Sundays only, once a week */
   var el=$("weeklySummary");if(!el)return;
   var mon=mondayOf(new Date()),keys=[];
   for(var i=0;i<7;i++)keys.push(keyFromDate(addDays(mon,i)));
@@ -5350,6 +5302,7 @@ function renderWallet(){
   if($("walletToday"))$("walletToday").textContent=count+"/4";
   if($("walletWeek"))$("walletWeek").textContent=money(week);
   if($("walletOwed"))$("walletOwed").textContent=money(owed);
+  if($("walletTotal"))$("walletTotal").textContent=money(savedAvailableCents());
   if($("walletStreak"))$("walletStreak").textContent=currentStreak();
   if($("walletWeekLabel"))$("walletWeekLabel").textContent="This week "+money(week)+" of $3.50 · payday Sun "+fmtShort(paydayDate());
   if($("walletWeekFill"))$("walletWeekFill").style.width=Math.round(week/350*100)+"%";
@@ -5835,31 +5788,6 @@ function initArcade(){
       }).join("")+'</div>';
     }
   }
-  document.querySelectorAll("[data-drill-timer]").forEach(function(b){
-    b.onclick=function(){
-      drillTimerSeconds=drillTimerLeft=+b.getAttribute("data-drill-timer");
-      if(drillTimerInterval)clearInterval(drillTimerInterval);
-      updateDrillTimerDisplay();
-    };
-  });
-  var startBtn=$("drillTimerStart"),resetBtn=$("drillTimerReset");
-  if(startBtn)startBtn.onclick=function(){
-    if(drillTimerInterval)clearInterval(drillTimerInterval);
-    drillTimerLeft=drillTimerSeconds;updateDrillTimerDisplay();
-    drillTimerInterval=setInterval(function(){
-      drillTimerLeft--;updateDrillTimerDisplay();
-      if(drillTimerLeft<=0){
-        clearInterval(drillTimerInterval);drillTimerInterval=null;
-        beep(880,0.2,0);beep(1174,0.3,0.18);
-        toast("<b>Timer done!</b> Nice hold.");
-      }
-    },1000);
-  };
-  if(resetBtn)resetBtn.onclick=function(){
-    if(drillTimerInterval)clearInterval(drillTimerInterval);
-    drillTimerLeft=drillTimerSeconds;updateDrillTimerDisplay();
-  };
-  updateDrillTimerDisplay();
   var photoInput=$("wishPhotoInput");
   if(photoInput&&!photoInput.dataset.bound){
     photoInput.dataset.bound="1";
@@ -5884,11 +5812,6 @@ function initArcade(){
       reader.readAsDataURL(file);
     });
   }
-}
-function updateDrillTimerDisplay(){
-  var el=$("drillTimerDisplay");if(!el)return;
-  var left=Math.max(0,drillTimerLeft);
-  el.textContent=Math.floor(left/60)+":"+String(left%60).padStart(2,"0")+(left===0?" Done!":"");
 }
 function renderToday(){
   var el=$("todayChecklist");if(!el)return;
@@ -5978,29 +5901,42 @@ function renderBrush(){
 }
 
 var weekPreviewOffset=0;
+
+function drillSeconds(dr){
+  var m=String(dr.dose+" "+dr.how).match(/(\d+)\s*(?:[-–]\s*(\d+)\s*)?(?:seconds|second|sec)\b/i);
+  if(!m)return 0;
+  return +(m[2]||m[1]);
+}
+function drillTimerHTML(dr,i){
+  var secs=drillSeconds(dr);
+  if(!secs)return "";
+  return '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:-4px 0 12px 8px">'+
+    '<button class="ghostbtn" type="button" data-drill-timer-start="'+i+'" data-seconds="'+secs+'">Start '+secs+'-second timer</button>'+
+    '<span id="drillTimer-'+i+'" style="font-family:Fredoka,sans-serif;font-size:24px;font-weight:700"></span></div>';
+}
+var activeDrillTimer=null;
+function startDrillTimer(secs,i){
+  if(activeDrillTimer)clearInterval(activeDrillTimer);
+  var left=secs,el=document.getElementById("drillTimer-"+i);
+  function show(){if(el)el.textContent=Math.floor(Math.max(0,left)/60)+":"+String(Math.max(0,left)%60).padStart(2,"0")+(left<=0?" Done!":"");}
+  show();
+  activeDrillTimer=setInterval(function(){
+    left--;show();
+    if(left<=0){clearInterval(activeDrillTimer);activeDrillTimer=null;beep(880,0.2,0);beep(1174,0.3,0.18);toast("<b>Timer done!</b> Nice hold.");}
+  },1000);
+}
 function renderDrills(){
   var now=new Date(),d=dayRecord(todayKey()),theme=themeForDate(now);
   var todays=drillsForDate(now);
   if($("drillsTheme"))$("drillsTheme").textContent=theme.name+" · "+fmtDay(now)+" · At-home drills"+(isPracticeDay(now)?" · practice day too — home drills still count":"");
   if($("drillsNextTheme"))$("drillsNextTheme").textContent="Monthly challenge: work on a few similar skills all month, rotating related drills each day with lighter reps. Next month is "+monthlyChallengeForDate(new Date(now.getFullYear(),now.getMonth()+1,1)).name+". Practice is Mon / Wed / Fri / Sun — at-home drills happen every day, practice days included.";
   var progress=monthlyChallengeProgress(now);
-  var level=drillDifficultyForDate(now);
   if($("monthlyChallengeTitle"))$("monthlyChallengeTitle").textContent=theme.name+" — progress";
   if($("monthlyChallengeProgress"))$("monthlyChallengeProgress").innerHTML="<b>"+progress.done+" drill days done</b> this month · badge goal: <b>"+progress.goal+" days</b> · "+progress.daysInMonth+" days in the month";
   if($("monthlyChallengeBar"))$("monthlyChallengeBar").style.width=progress.percent+"%";
   if($("monthlyChallengeBadge"))$("monthlyChallengeBadge").textContent=progress.badge
     ?"★ Monthly challenge badge earned! Amazing work."
     :"★ "+(progress.goal-progress.done)+" more full drill days to earn this month’s badge.";
-  if($("drillDifficultyNote"))$("drillDifficultyNote").textContent=level==="easier"
-    ?"Easier is on for today: fewer reps and shorter holds. It still counts the same."
-    :level==="harder"
-      ?"Harder is on for today: extra reps and longer holds. Stop anything that hurts."
-      :"Normal level: the lighter monthly-challenge plan. Tap Easier or Harder to change today only.";
-  document.querySelectorAll("[data-drill-difficulty]").forEach(function(b){
-    var selected=b.getAttribute("data-drill-difficulty")===level;
-    b.setAttribute("aria-selected",selected?"true":"false");
-    b.onclick=function(){setDrillDifficulty(b.getAttribute("data-drill-difficulty"));renderDrills();};
-  });
   var el=$("drillsToday");
   if(el){
     el.innerHTML=todays.map(function(dr,i){
@@ -6010,11 +5946,13 @@ function renderDrills(){
         '<span class="checktext"><span class="drillmeta"><span class="drillcat '+dr.category+'">'+dr.categoryLabel+'</span>'+
         '<span class="drilldose">'+dr.dose+"</span></span>"+
         "<b>"+(i+1)+". "+dr.title+"</b>"+
-        '<span class="drillhow">'+dr.how+"</span>"+
-        '<span class="drilladjust"><b>Easier:</b> '+dr.easier+" <b>Harder:</b> "+dr.harder+"</span></span></label>";
+        '<span class="drillhow">'+dr.how+"</span></span></label>"+drillTimerHTML(dr,i);
     }).join("");
     el.querySelectorAll("[data-drill]").forEach(function(box){
       box.addEventListener("change",function(){toggleDrill(+box.getAttribute("data-drill"),box.checked);});
+    });
+    el.querySelectorAll("[data-drill-timer-start]").forEach(function(b){
+      b.onclick=function(){startDrillTimer(+b.getAttribute("data-seconds"),b.getAttribute("data-drill-timer-start"));};
     });
   }
   var dc=drillsDoneCount(d);
@@ -6256,6 +6194,20 @@ var STEPS={
  committeeGB:["Choose the Level 6 pair: C(5,2) = 10 ways.","Choose the Level 5 pair: C(4,2) = 6 ways.","Every pair combines with every other pair, so multiply: 10 × 6 = 60 teams."]};
 function pq(q,options,answer,steps){return{q:q,options:options,answer:answer,steps:steps};}
 var PRACTICE={
+ weeklyFrac:[pq("Practice: What is 1/2 of 18?",["6","9","12","36"],1,["Half means divide by 2.","18 ÷ 2 = 9."]),
+  pq("Practice: What is 25% of 40?",["5","10","15","20"],1,["25% is one quarter.","40 ÷ 4 = 10."])],
+ weeklyGeo:[pq("Practice: A rectangle is 5 by 3. What is its area?",["8","15","16","30"],1,["Area = length × width.","5 × 3 = 15."]),
+  pq("Practice: A square has side 6. What is its perimeter?",["12","18","24","36"],2,["Perimeter adds all four sides.","6 + 6 + 6 + 6 = 24."])],
+ weeklyNum:[pq("Practice: What is the GCF of 12 and 18?",["3","6","9","36"],1,["Factors of 12: 1,2,3,4,6,12.","Factors of 18: 1,2,3,6,9,18. Biggest shared is 6."]),
+  pq("Practice: What is the LCM of 4 and 6?",["8","10","12","24"],2,["Multiples of 4: 4,8,12.","Multiples of 6: 6,12. First match is 12."])],
+ weeklyCount:[pq("Practice: 3 shirts and 2 pants make how many outfits?",["5","6","8","9"],1,["Stages multiply.","3 × 2 = 6."]),
+  pq("Practice: How many orders are there for moves East, East, North?",["2","3","4","6"],1,["North can be first, second, or third.","That is 3 orders."])],
+ weeklyRatio:[pq("Practice: Simplify the ratio 6:9.",["2:3","3:2","6:9","1:3"],0,["Divide both sides by 3.","6:9 becomes 2:3."]),
+  pq("Practice: A car goes 60 miles in 2 hours. What is its speed?",["20 mph","30 mph","60 mph","120 mph"],1,["Speed = distance ÷ time.","60 ÷ 2 = 30 mph."])],
+ weeklyAngle:[pq("Practice: Two angles make a straight line. One is 70°. What is the other?",["20°","70°","110°","180°"],2,["Straight line angles add to 180°.","180 − 70 = 110°."]),
+  pq("Practice: A triangle has angles 50° and 60°. What is the third?",["60°","70°","80°","110°"],1,["Triangle angles add to 180°.","180 − 50 − 60 = 70°."])],
+ weeklySeq:[pq("Practice: Next term: 3, 7, 11, 15, …",["17","18","19","21"],2,["Each term adds 4.","15 + 4 = 19."]),
+  pq("Practice: Next term: 2, 6, 18, 54, …",["72","108","162","216"],2,["Each term multiplies by 3.","54 × 3 = 162."])],
  dieEven:[
   pq("Practice: Coach rolls a fair die. What is the probability of an odd number?",["1/6","1/3","1/2","2/3"],2,
    ["All faces: 1, 2, 3, 4, 5, 6 — 6 outcomes.","Odd faces: 1, 3, 5 — 3 favourable.","3/6 simplifies to 1/2."]),
@@ -6386,13 +6338,218 @@ function buildLevelQuestions(lv){
   chosen.forEach(function(q){seenQuestionKeys[questionKey(q)]=lv;});
   return chosen;
 }
+
+/* ---------------- weekly topic rotation ----------------
+   The daily game changes topic every Monday so it stays fresh,
+   while keeping the same simple format: 10 questions, about
+   10 minutes, any score counts toward the 50c checklist.
+   Week of Mon Dec 28, 2026 is Probability; then it rotates. */
+var WEEKLY_TOPICS=["Probability","Geometry: Area & Perimeter","Fractions & Percents","Number Theory: Factors & Multiples","Counting & Routes","Ratios & Rates","Angles & Triangles","Sequences & Patterns"];
+function weeklyTopicIndex(){
+  var anchor=new Date(2026,11,28); anchor.setHours(0,0,0,0);
+  var today=new Date(); today.setHours(0,0,0,0);
+  var weeks=Math.floor((today-anchor)/(7*24*60*60*1000));
+  return ((weeks%WEEKLY_TOPICS.length)+WEEKLY_TOPICS.length)%WEEKLY_TOPICS.length;
+}
+function weeklyTopicName(){return WEEKLY_TOPICS[weeklyTopicIndex()];}
+function applyWeeklyTopicLabels(){
+  var name=weeklyTopicName();
+  var eyebrow=document.getElementById("weeklyTopicEyebrow");
+  if(eyebrow)eyebrow.textContent="LEVEL 6 GYMNASTICS · THIS WEEK: "+name.toUpperCase()+" · DAILY 50¢";
+  var tab=document.getElementById("questTab");
+  if(tab)tab.textContent="Daily Math Game";
+}
+function wq(topic,key,concept,q,opts,hint,explain,steps){
+  return gq(0,topic,key,concept,topic,"This week's topic: "+topic+". Ten simple questions, about ten minutes.",q,opts,hint,explain,steps);
+}
+var WEEKLY_GENERATORS={
+2:[ /* Fractions & Percents */
+ function(){var d=pickOne([2,3,4,5,6,8,10]),n=ri(1,d-1),base=d*ri(3,12),ans=base*n/d;
+  return wq("Fractions & Percents","weeklyFrac","Fraction of a number","What is "+n+"/"+d+" of "+base+"?",intOptions(ans,[base/d,base*n,base-ans]),
+  "Divide by the denominator first, then multiply by the numerator."," "+base+" ÷ "+d+" = "+(base/d)+", then × "+n+" = <b>"+ans+"</b>.",
+  ["Denominator "+d+" means split "+base+" into "+d+" equal parts: "+(base/d)+" each.","Take "+n+" parts: "+(base/d)+" × "+n+" = "+ans+"."]);},
+ function(){var p=pickOne([10,20,25,50,75]),base=pickOne([40,60,80,100,120,200]),ans=base*p/100;
+  return wq("Fractions & Percents","weeklyFrac","Percent of a number","What is "+p+"% of "+base+"?",intOptions(ans,[base-p,base*p/10]),
+  "Percent means out of 100."," "+p+"% of "+base+" = "+base+" × "+p+"/100 = <b>"+ans+"</b>.",
+  ["Write "+p+"% as "+p+"/100.","Multiply: "+base+" × "+p+" ÷ 100 = "+ans+"."]);},
+ function(){var a=ri(2,9),b=ri(2,9),g=gcd(a,b),k=ri(2,6);
+  return wq("Fractions & Percents","weeklyFrac","Simplifying fractions","Simplify the fraction "+(a*k)+"/"+(b*k)+".",{options:[fracReduce(a,b),fracReduce(a+1,b),fracReduce(a,b+1),fracReduce(b,a),fracReduce(a+2,b+2)],answer:0},
+  "Divide top and bottom by the same number.","Divide both by "+k+": <b>"+fracReduce(a,b)+"</b>.",
+  ["Both numbers share a factor of "+k+".","Divide numerator and denominator by "+k+" to get "+fracReduce(a,b)+"."]);},
+ function(){var d=pickOne([5,6,8,10,12]),a=ri(1,d-2),b=ri(1,d-a-1);
+  return wq("Fractions & Percents","weeklyFrac","Adding fractions","What is "+a+"/"+d+" + "+b+"/"+d+"?",fracOptions(a+b,d,[[a+b,2*d],[Math.abs(a-b),d]]),
+  "Same denominator: add the tops only.","("+a+" + "+b+")/"+d+" = <b>"+fracReduce(a+b,d)+"</b>.",
+  ["The pieces are the same size, so keep denominator "+d+".","Add numerators: "+a+" + "+b+" = "+(a+b)+", giving "+fracReduce(a+b,d)+"."]);},
+ function(){var price=pickOne([20,40,50,60,80,100]),p=pickOne([10,20,25,50]),ans=price-price*p/100;
+  return wq("Fractions & Percents","weeklyFrac","Percent discount","A leotard costs $"+price+" and is "+p+"% off. What is the sale price?",intOptions(ans,[price*p/100,price-p]),
+  "Find the discount, then subtract it.","Discount is $"+(price*p/100)+", so sale price is <b>$"+ans+"</b>.",
+  ["Discount: "+p+"% of $"+price+" = $"+(price*p/100)+".","Subtract: $"+price+" − $"+(price*p/100)+" = $"+ans+"."]);}
+],
+1:[ /* Geometry */
+ function(){var l=ri(4,15),w=ri(3,12),ans=l*w;
+  return wq("Geometry","weeklyGeo","Rectangle area","A gymnastics mat is "+l+" feet long and "+w+" feet wide. What is its area in square feet?",intOptions(ans,[2*(l+w),l+w]),
+  "Area of a rectangle is length × width.",l+" × "+w+" = <b>"+ans+"</b> square feet.",
+  ["Area counts unit squares inside.","Multiply length by width: "+l+" × "+w+" = "+ans+"."]);},
+ function(){var l=ri(4,15),w=ri(3,12),ans=2*(l+w);
+  return wq("Geometry","weeklyGeo","Rectangle perimeter","A rectangular beam area is "+l+" feet by "+w+" feet. What is its perimeter in feet?",intOptions(ans,[l*w,l+w]),
+  "Perimeter is the distance around.","2 × ("+l+" + "+w+") = <b>"+ans+"</b> feet.",
+  ["Add one length and one width: "+(l+w)+".","Double it for the other two sides: "+ans+"."]);},
+ function(){var b=pickOne([4,6,8,10,12]),h=ri(3,12),ans=b*h/2;
+  return wq("Geometry","weeklyGeo","Triangle area","A triangle has base "+b+" and height "+h+". What is its area?",intOptions(ans,[b*h,b+h]),
+  "Triangle area is half of base × height.","("+b+" × "+h+") ÷ 2 = <b>"+ans+"</b>.",
+  ["Base × height = "+(b*h)+".","A triangle is half that rectangle, so divide by 2: "+ans+"."]);},
+ function(){var side=ri(4,15),per=4*side;
+  return wq("Geometry","weeklyGeo","Square perimeter","A square has perimeter "+per+". How long is each side?",intOptions(side,[per/2,per-4]),
+  "A square has 4 equal sides.",per+" ÷ 4 = <b>"+side+"</b>.",
+  ["Perimeter is 4 equal sides added.","Divide by 4: "+per+" ÷ 4 = "+side+"."]);},
+ function(){var r=ri(2,12),ans=2*r;
+  return wq("Geometry","weeklyGeo","Radius and diameter","A circle has radius "+r+". What is its diameter?",intOptions(ans,[r,r*r]),
+  "Diameter goes all the way across through the center.","Diameter = 2 × radius = <b>"+ans+"</b>.",
+  ["Radius is center to edge.","Diameter is edge to edge through the center, so double it: "+ans+"."]);}
+],
+3:[ /* Number theory */
+ function(){var a=pickOne([12,18,20,24,30,36]),b=pickOne([8,12,16,18,24,30]),ans=gcd(a,b);
+  return wq("Number Theory","weeklyNum","Greatest common factor","What is the greatest common factor of "+a+" and "+b+"?",intOptions(ans,[a*b/ans,ans+2]),
+  "List factors, or prime-factorize and take shared primes.","The biggest factor both share is <b>"+ans+"</b>.",
+  ["Find factors of "+a+" and "+b+".","The largest number on both lists is "+ans+"."]);},
+ function(){var a=pickOne([3,4,5,6,8,9]),b=pickOne([4,5,6,8,10,12]),ans=a*b/gcd(a,b);
+  return wq("Number Theory","weeklyNum","Least common multiple","What is the least common multiple of "+a+" and "+b+"?",intOptions(ans,[a*b,a+b]),
+  "List multiples until they match.","The first shared multiple is <b>"+ans+"</b>.",
+  ["Multiples of "+a+" and "+b+" eventually meet.","The first meeting point is "+ans+"."]);},
+ function(){var n=ri(10,60),d=pickOne([3,4,5,6,7,8,9]),ans=n%d;
+  return wq("Number Theory","weeklyNum","Remainders","What is the remainder when "+n+" is divided by "+d+"?",intOptions(ans===0?d:ans,[d-ans,ans+1]),
+  "Find the biggest multiple of "+d+" that fits in "+n+".","Remainder is <b>"+ans+"</b>.",
+  [d+" × "+Math.floor(n/d)+" = "+(d*Math.floor(n/d))+".","Subtract from "+n+": remainder "+ans+"."]);},
+ function(){var primes=[2,3,5,7,11,13,17,19,23,29,31,37],i=ri(2,9),ans=primes[i+1];
+  return wq("Number Theory","weeklyNum","Prime numbers","What is the next prime number after "+primes[i]+"?",intOptions(ans,[primes[i]+1,primes[i]+2]),
+  "A prime has exactly two factors: 1 and itself.","The next prime is <b>"+ans+"</b>.",
+  ["Check numbers after "+primes[i]+" for factors.","The first with only factors 1 and itself is "+ans+"."]);},
+ function(){var n=pickOne([12,16,18,20,24,30,36]),c=0;for(var i=1;i<=n;i++)if(n%i===0)c++;
+  return wq("Number Theory","weeklyNum","Counting factors","How many factors does "+n+" have?",intOptions(c,[c+2,n/2]),
+  "List factor pairs so none are missed.",""+n+" has <b>"+c+"</b> factors.",
+  ["Write factor pairs of "+n+" in order.","Count every number in the pairs: "+c+"."]);}
+],
+4:[ /* Counting */
+ function(){var a=ri(2,6),b=ri(2,6),c=ri(2,5),ans=a*b*c;
+  return wq("Counting & Routes","weeklyCount","Multiplication principle","Radhika can choose from "+a+" leotards, "+b+" warm-up jackets, and "+c+" scrunchies. How many outfits are possible?",intOptions(ans,[a+b+c,a*b+b*c]),
+  "Independent stages multiply.",a+" × "+b+" × "+c+" = <b>"+ans+"</b>.",
+  ["Each leotard pairs with every jacket and scrunchie.","Multiply the stages: "+ans+"."]);},
+ function(){var e=ri(2,4),n=ri(1,3),ans=comb(e+n,e);
+  return wq("Counting & Routes","weeklyCount","Grid routes","A shortest route needs "+e+" east moves and "+n+" north moves, in any order. How many routes are there?",intOptions(ans,[e+n,e*n]),
+  "Count the orders of the moves.","There are <b>"+ans+"</b> move orders.",
+  ["Total moves: "+(e+n)+". Choose which positions are east (or north).","That gives "+ans+" routes."]);},
+ function(){var n=ri(4,9),ans=comb(n,2);
+  return wq("Counting & Routes","weeklyCount","Choosing pairs","There are "+n+" gymnasts. Each pair high-fives once. How many high-fives are there?",intOptions(ans,[n*(n-1),2*n]),
+  "Each high-five is a choice of 2 people; order does not matter.","C("+n+",2) = <b>"+ans+"</b>.",
+  ["First person "+n+" choices, second "+(n-1)+", but each pair counted twice.","Divide by 2: "+ans+"."]);},
+ function(){var n=ri(4,8),ans=n*(n-1)*(n-2);
+  return wq("Counting & Routes","weeklyCount","Codes without repeats","A code uses 3 different digits chosen from "+n+" digits. How many codes are possible?",intOptions(ans,[n*n*n,comb(n,3)]),
+  "Fill slots one at a time; choices shrink.",n+" × "+(n-1)+" × "+(n-2)+" = <b>"+ans+"</b>.",
+  ["First slot: "+n+" choices. Second: "+(n-1)+". Third: "+(n-2)+".","Multiply: "+ans+"."]);},
+ function(){var n=ri(5,9),ans=comb(n,3);
+  return wq("Counting & Routes","weeklyCount","Choosing a team","How many ways can a team of 3 be chosen from "+n+" gymnasts?",intOptions(ans,[n*(n-1)*(n-2),3*n]),
+  "Order on the team does not matter.","C("+n+",3) = <b>"+ans+"</b>.",
+  ["Ordered picks would be "+n+" × "+(n-1)+" × "+(n-2)+".","Each team is counted 6 times, so divide by 6: "+ans+"."]);}
+],
+5:[ /* Ratios */
+ function(){var a=ri(2,8),b=ri(2,8),k=ri(2,6);
+  return wq("Ratios & Rates","weeklyRatio","Simplifying ratios","Simplify the ratio "+(a*k)+":"+(b*k)+".",{options:[a+":"+b,b+":"+a,(a*k)+":"+(b*k),(a+1)+":"+(b+1),(a+2)+":"+(b+2)],answer:0},
+  "Divide both sides by the same number.","Divide by "+k+": <b>"+a+":"+b+"</b>.",
+  ["Both sides share factor "+k+".","Dividing gives "+a+":"+b+"."]);},
+ function(){var a=ri(1,4),b=ri(1,4),unit=ri(3,10),total=(a+b)*unit,ans=a*unit;
+  return wq("Ratios & Rates","weeklyRatio","Sharing in a ratio","$"+total+" is shared in the ratio "+a+":"+b+". How much is the first share?",intOptions(ans,[total/2,b*unit]),
+  "Split the total into "+(a+b)+" equal parts first.","One part is $"+unit+", so first share is <b>$"+ans+"</b>.",
+  ["Total parts: "+a+" + "+b+" = "+(a+b)+". Each part: $"+total+" ÷ "+(a+b)+" = $"+unit+".","First share is "+a+" parts: $"+ans+"."]);},
+ function(){var speed=pickOne([20,25,30,40,50,60]),t=ri(2,6),ans=speed*t;
+  return wq("Ratios & Rates","weeklyRatio","Speed and distance","A bus travels at "+speed+" mph for "+t+" hours. How far does it go?",intOptions(ans,[speed+t,speed/t]),
+  "Distance = speed × time.",speed+" × "+t+" = <b>"+ans+" miles</b>.",
+  ["Each hour adds "+speed+" miles.","For "+t+" hours: "+ans+" miles."]);},
+ function(){var n=pickOne([2,3,4,5,6]),each=ri(2,9),ans=n*each;
+  return wq("Ratios & Rates","weeklyRatio","Unit price","One grip costs $"+each+". How much do "+n+" grips cost?",intOptions(ans,[each+n,each*n+each]),
+  "Multiply the unit price by how many.",n+" × $"+each+" = <b>$"+ans+"</b>.",
+  ["Each grip adds $"+each+".","Total: $"+ans+"."]);},
+ function(){var scale=pickOne([2,3,4,5]),real=scale*ri(3,12),ans=real/scale;
+  return wq("Ratios & Rates","weeklyRatio","Scale drawings","On a drawing, 1 inch represents "+scale+" feet. A beam is "+real+" feet long. How long is it on the drawing?",intOptions(ans,[real*scale,real-scale]),
+  "Divide the real length by the scale.",real+" ÷ "+scale+" = <b>"+ans+" inches</b>.",
+  ["Every "+scale+" feet becomes 1 inch.",""+real+" feet contains "+ans+" groups of "+scale+"."]);}
+],
+6:[ /* Angles */
+ function(){var a=pickOne([30,40,50,60,70,80,110,120,130]),ans=180-a;
+  return wq("Angles & Triangles","weeklyAngle","Supplementary angles","Two angles form a straight line. One is "+a+"°. What is the other?",intOptions(ans,[90-a>0?90-a:a,a]),
+  "Straight-line angles add to 180°.","180 − "+a+" = <b>"+ans+"°</b>.",
+  ["A straight line is 180°.","Subtract the known angle: "+ans+"°."]);},
+ function(){var a=pickOne([15,20,25,30,35,40,45,50,60,70]),ans=90-a;
+  return wq("Angles & Triangles","weeklyAngle","Complementary angles","Two angles make a right angle. One is "+a+"°. What is the other?",intOptions(ans,[180-a,a]),
+  "Right-angle pairs add to 90°.","90 − "+a+" = <b>"+ans+"°</b>.",
+  ["A right angle is 90°.","Subtract: "+ans+"°."]);},
+ function(){var a=pickOne([30,40,50,60,70]),b=pickOne([30,40,50,60]),ans=180-a-b;
+  return wq("Angles & Triangles","weeklyAngle","Triangle angle sum","A triangle has angles "+a+"° and "+b+"°. What is the third angle?",intOptions(ans,[180-a,a+b]),
+  "Triangle angles add to 180°.","180 − "+a+" − "+b+" = <b>"+ans+"°</b>.",
+  ["Add the known angles: "+(a+b)+"°.","Subtract from 180°: "+ans+"°."]);},
+ function(){var vertex=pickOne([20,30,40,50,60,80,100]),ans=(180-vertex)/2;
+  return wq("Angles & Triangles","weeklyAngle","Isosceles triangles","An isosceles triangle has vertex angle "+vertex+"°. The base angles are equal. How big is each base angle?",intOptions(ans,[180-vertex,vertex]),
+  "Subtract the vertex angle, then split what is left in half.","(180 − "+vertex+") ÷ 2 = <b>"+ans+"°</b>.",
+  ["Base angles together: 180 − "+vertex+" = "+(180-vertex)+"°.","They are equal, so each is "+ans+"°."]);},
+ function(){var a=pickOne([70,80,90,100,110]),b=pickOne([70,80,90,100]),c=pickOne([70,80,90]),ans=360-a-b-c;
+  return wq("Angles & Triangles","weeklyAngle","Quadrilateral angles","A quadrilateral has angles "+a+"°, "+b+"°, and "+c+"°. What is the fourth angle?",intOptions(ans,[180-a,a+b+c]),
+  "Quadrilateral angles add to 360°.","360 − "+a+" − "+b+" − "+c+" = <b>"+ans+"°</b>.",
+  ["Known angles add to "+(a+b+c)+"°.","Subtract from 360°: "+ans+"°."]);}
+],
+7:[ /* Sequences */
+ function(){var start=ri(2,15),diff=ri(2,9),ans=start+4*diff;
+  return wq("Sequences & Patterns","weeklySeq","Arithmetic sequences","What is the next term: "+start+", "+(start+diff)+", "+(start+2*diff)+", "+(start+3*diff)+", …?",intOptions(ans,[start+3*diff+1,ans+diff]),
+  "Find what is added each time.","Each term adds "+diff+", so next is <b>"+ans+"</b>.",
+  ["Differences are all "+diff+".","Add "+diff+" to the last term: "+ans+"."]);},
+ function(){var start=ri(1,5),ratio=pickOne([2,3]),ans=start*ratio*ratio*ratio*ratio;
+  return wq("Sequences & Patterns","weeklySeq","Geometric sequences","What is the next term: "+start+", "+(start*ratio)+", "+(start*ratio*ratio)+", "+(start*ratio*ratio*ratio)+", …?",intOptions(ans,[start*ratio*ratio*ratio+ratio,ans+ratio]),
+  "Find what each term is multiplied by.","Each term multiplies by "+ratio+", so next is <b>"+ans+"</b>.",
+  ["Ratios between terms are all "+ratio+".","Multiply the last term by "+ratio+": "+ans+"."]);},
+ function(){var n=ri(4,12),ans=n*n;
+  return wq("Sequences & Patterns","weeklySeq","Square numbers","What is "+n+" squared?",intOptions(ans,[2*n,n+n]),
+  "Squaring means multiply by itself.",n+" × "+n+" = <b>"+ans+"</b>.",
+  ["Write it as "+n+" × "+n+".","That equals "+ans+"."]);},
+ function(){var a=ri(5,20),b=ri(5,20),c=ri(5,20),d=ri(5,20),sum=a+b+c+d;
+  return wq("Sequences & Patterns","weeklySeq","Averages","Radhika's scores are "+a+", "+b+", "+c+", and "+d+". What is their average?",{options:[fracReduce(sum,4),String(sum),fracReduce(sum,3),fracReduce(sum+4,4),fracReduce(sum,5)],answer:0},
+  "Average = total ÷ how many.","Total is "+sum+", divided by 4 gives <b>"+fracReduce(sum,4)+"</b>.",
+  ["Add the scores: "+sum+".","Divide by 4 scores: "+fracReduce(sum,4)+"."]);},
+ function(){var start=ri(3,12),diff=ri(2,6),ans=start+9*diff;
+  return wq("Sequences & Patterns","weeklySeq","Nth term","A sequence starts "+start+", "+(start+diff)+", "+(start+2*diff)+", … adding "+diff+" each time. What is the 10th term?",intOptions(ans,[start+10*diff,start+8*diff]),
+  "From term 1 to term 10 there are 9 jumps.",""+start+" + 9 × "+diff+" = <b>"+ans+"</b>.",
+  ["Count jumps, not terms: 9 jumps.","Add 9 × "+diff+" to the start: "+ans+"."]);}
+]
+};
+function buildWeeklyQuestions(){
+  var idx=weeklyTopicIndex();
+  if(idx===0)return null; /* probability week uses the original bank */
+  var gens=shuffle(WEEKLY_GENERATORS[idx]),levels=[0,0,0,1,1,1,2,2,3,3],out=[],used={},guard=0;
+  while(out.length<10&&guard<200){
+    guard++;
+    var q=gens[out.length%gens.length]();
+    var key=questionKey(q);
+    if(used[key])continue;
+    var seenOpt={},dupOpt=false;
+    q.options.forEach(function(o){if(seenOpt[String(o)])dupOpt=true;seenOpt[String(o)]=1;});
+    if(dupOpt)continue;
+    used[key]=1;
+    q.level=levels[out.length];
+    out.push(q);
+  }
+  return out;
+}
+
 function startQuest(){
   /* Keep apparatus order (vault, bars, beam, floor), but shuffle
      which questions each apparatus serves (3+3+2+2 = 10) and shuffle options,
      so the starting question varies on every load and replay. */
   session=[];
   meetNumber++;
-  for(var lv=0;lv<4;lv++){
+  var weeklyQs=buildWeeklyQuestions();
+  if(weeklyQs){
+    weeklyQs.forEach(function(q){
+      var opts=q.options.map(function(text,i){return{text:text,correct:i===q.answer};});
+      session.push({q:q,options:shuffle(opts)});
+    });
+  }else for(var lv=0;lv<4;lv++){
     buildLevelQuestions(lv).forEach(function(q){
       var opts=q.options.map(function(text,i){return{text:text,correct:i===q.answer};});
       session.push({q:q,options:shuffle(opts)});
@@ -6408,6 +6565,7 @@ function startQuest(){
   showView("quest");
   renderQuestion();
 }
+applyWeeklyTopicLabels();
 function renderQuestion(){
   var item=session[idx],q=item.q;
   hintUsed=false;answered=false;
