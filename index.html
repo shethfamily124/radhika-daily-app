@@ -5740,7 +5740,7 @@ function renderToday(){
   el.innerHTML=
     '<div class="checkitem'+(p.prob?" done":"")+'">'+
       '<span class="checkmark" aria-hidden="true">'+(p.prob?"✓":"1")+'</span>'+
-      '<span class="checktext"><b>Daily Math Game — '+(p.prob?"done ✓":"left to do")+'</b><small>'+probDetail+"</small></span>"+
+      '<span class="checktext"><b>Probability game — '+(p.prob?"done ✓":"left to do")+'</b><small>'+probDetail+"</small></span>"+
       '<span class="checkactions"><button class="checkbtn" id="todayProbBtn">'+(p.prob?"Play again":"Play")+"</button>"+
       (p.prob?'<button class="undobtn" id="todayProbUndo">Undo</button>':"")+"</span></div>"+
     '<div class="checkitem'+(p.drills?" done":"")+'">'+
