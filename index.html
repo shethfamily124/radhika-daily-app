@@ -866,6 +866,7 @@ nav .tab{flex:1 1 auto;text-align:center}
       <div class="hero">
         <div class="hero-card">
           <span class="eyebrow" id="weeklyTopicEyebrow">LEVEL 6 GYMNASTICS · AMC 8 PROBABILITY · DAILY 50¢</span>
+          <div id="monthTopics" style="margin-top:12px;font-weight:900;line-height:1.9"></div>
           <h2>Ready, Radhika?<br>Stick it &amp; earn your <span class="hl">50¢</span></h2>
           <p class="lede">Ten meet-day challenges across vault, bars, beam and floor. <strong>Finishing the game</strong> ticks off item 1 of today's checklist — <strong>your score does not change the pay</strong>. Get all 10 right for a <strong>perfect game (score 15)</strong> and maximum bragging rights. Do the game, your 4 at-home drills (conditioning, flexibility, form and skill), and brush teeth morning + night to earn <strong>50¢ for the day, paid Sunday</strong>.</p>
           <div class="chips">
@@ -6234,17 +6235,36 @@ function buildLevelQuestions(lv){
    10 minutes, any score counts toward the 50c checklist.
    Week of Mon Dec 28, 2026 is Probability; then it rotates. */
 var WEEKLY_TOPICS=["Probability","Geometry: Area & Perimeter","Fractions & Percents","Number Theory: Factors & Multiples","Counting & Routes","Ratios & Rates","Angles & Triangles","Sequences & Patterns"];
-function weeklyTopicIndex(){
+function weeklyTopicIndexFor(date){
   var anchor=new Date(2026,11,28); anchor.setHours(0,0,0,0);
-  var today=new Date(); today.setHours(0,0,0,0);
-  var weeks=Math.floor((today-anchor)/(7*24*60*60*1000));
+  var d=new Date(date); d.setHours(0,0,0,0);
+  var weeks=Math.floor((d-anchor)/(7*24*60*60*1000));
   return ((weeks%WEEKLY_TOPICS.length)+WEEKLY_TOPICS.length)%WEEKLY_TOPICS.length;
+}
+function weeklyTopicIndex(){return weeklyTopicIndexFor(new Date());}
+function renderMonthTopics(){
+  var el=document.getElementById("monthTopics");if(!el)return;
+  var now=new Date(),month=now.getMonth(),year=now.getFullYear();
+  var mondays=[];var d=new Date(year,month,1);
+  while(d.getDay()!==1)d.setDate(d.getDate()+1);
+  while(d.getMonth()===month){mondays.push(new Date(d));d.setDate(d.getDate()+7);}
+  var monthName=now.toLocaleString("en-US",{month:"long"});
+  var html="<div>"+monthName+" topics:</div>";
+  mondays.forEach(function(mon){
+    var done=false;
+    for(var i=0;i<7;i++){var day=new Date(mon);day.setDate(mon.getDate()+i);
+      var rec=(typeof cashState!=="undefined"&&cashState.days)?cashState.days[keyFromDate(day)]:null;
+      if(rec&&rec.probDone)done=true;}
+    html+="<div>"+(done?"✓":"○")+" "+WEEKLY_TOPICS[weeklyTopicIndexFor(mon)]+"</div>";
+  });
+  el.innerHTML=html;
 }
 function weeklyTopicName(){return WEEKLY_TOPICS[weeklyTopicIndex()];}
 function applyWeeklyTopicLabels(){
   var name=weeklyTopicName();
   var eyebrow=document.getElementById("weeklyTopicEyebrow");
   if(eyebrow)eyebrow.textContent="LEVEL 6 GYMNASTICS · THIS WEEK: "+name.toUpperCase()+" · DAILY 50¢";
+  renderMonthTopics();
   var tab=document.getElementById("questTab");
   if(tab)tab.textContent="Daily Math Game";
 }
