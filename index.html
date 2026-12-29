@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-app-theme="sunset">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -802,16 +802,11 @@ nav .tab{flex:1 1 auto;text-align:center}
       <h3>Make it yours</h3>
       <p style="font-weight:900;margin:12px 0 8px">Theme</p>
       <div class="labtabs" role="group" aria-label="App theme">
-        <button class="tab" type="button" data-app-theme-choice="pink">Pink</button>
-        <button class="tab" type="button" data-app-theme-choice="lavender">Lavender</button>
-        <button class="tab" type="button" data-app-theme-choice="teal">Teal</button>
         <button class="tab" type="button" data-app-theme-choice="sunset">Sunset</button>
       </div>
       <p style="font-weight:900;margin:14px 0 8px">Confetti</p>
       <div class="labtabs" role="group" aria-label="Confetti style">
-        <button class="tab" type="button" data-confetti-choice="rainbow">Rainbow</button>
-        <button class="tab" type="button" data-confetti-choice="pink">Pink sparkle</button>
-        <button class="tab" type="button" data-confetti-choice="gold">Gold stars</button>
+        <button class="tab" type="button" data-confetti-choice="pink">Light pink sparkle</button>
       </div>
       <div id="funStatus" style="color:var(--muted);font-weight:800;line-height:1.65;margin-top:14px"></div>
       <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
@@ -2450,8 +2445,8 @@ function beep(freq,dur,delay){
 function confetti(){
   if(window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
   var box=document.createElement("div");box.className="confetti";
-  var confettiStyle="rainbow";try{confettiStyle=window.localStorage.getItem("radhika-confetti-style-v1")||"rainbow";}catch(e){}
-  var colors=confettiStyle==="pink"?["#ff7aa2","#e84393","#fbcfe8","#9333ea","#ffd166"]:confettiStyle==="gold"?["#ffd166","#f5a623","#fff3d6","#b26a00","#ffffff"]:["#f4516c","#f5a623","#0d9488","#4f46e5","#ffd166"];
+  var confettiStyle="pink";
+  var colors=confettiStyle==="pink"?["#ffd6e8","#ffb8d1","#ffe6f0","#ffc9da","#fff0f6"]:confettiStyle==="gold"?["#ffd166","#f5a623","#fff3d6","#b26a00","#ffffff"]:["#f4516c","#f5a623","#0d9488","#4f46e5","#ffd166"];
   for(var i=0;i<46;i++){
     var p=document.createElement("i");
     p.style.left=(Math.random()*100)+"%";
@@ -5491,10 +5486,10 @@ function renderFunPanel(){
       toast("Idea submitted — tap Send in Mail so Sheth receives it.");
     };
   }
-  var theme="lavender",confettiStyle="rainbow";
+  var theme="sunset",confettiStyle="pink";
   try{
-    theme=window.localStorage.getItem("radhika-app-theme-v1")||"lavender";
-    confettiStyle=window.localStorage.getItem("radhika-confetti-style-v1")||"rainbow";
+    theme="sunset";try{window.localStorage.setItem("radhika-app-theme-v1","sunset");}catch(e){}
+    confettiStyle="pink";try{window.localStorage.setItem("radhika-confetti-style-v1","pink");}catch(e){}
   }catch(e){}
   document.documentElement.setAttribute("data-app-theme",theme);
   document.querySelectorAll("[data-app-theme-choice]").forEach(function(b){
