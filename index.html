@@ -6244,7 +6244,7 @@ function weeklyTopicIndexFor(date){
 function weeklyTopicIndex(){return weeklyTopicIndexFor(new Date());}
 function renderMonthTopics(){
   var el=document.getElementById("monthTopics");if(!el)return;
-  var now=new Date(),month=now.getMonth(),year=now.getFullYear();
+  var now=new Date();var start=new Date(2027,0,1);if(now<start)now=start;var month=now.getMonth(),year=now.getFullYear();
   var mondays=[];var d=new Date(year,month,1);
   while(d.getDay()!==1)d.setDate(d.getDate()+1);
   while(d.getMonth()===month){mondays.push(new Date(d));d.setDate(d.getDate()+7);}
@@ -6254,7 +6254,7 @@ function renderMonthTopics(){
     var done=false;
     for(var i=0;i<7;i++){var day=new Date(mon);day.setDate(mon.getDate()+i);
       var rec=(typeof cashState!=="undefined"&&cashState.days)?cashState.days[keyFromDate(day)]:null;
-      if(rec&&rec.probDone)done=true;}
+      if(rec&&rec.probDone&&day>=new Date(2027,0,1))done=true;}
     html+="<div>"+(done?"✓":"○")+" "+WEEKLY_TOPICS[weeklyTopicIndexFor(mon)]+"</div>";
   });
   el.innerHTML=html;
