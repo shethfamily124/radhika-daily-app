@@ -896,11 +896,9 @@ nav .tab{flex:1 1 auto;text-align:center}
         </div>
       </div>
 
-      <div class="levels">
-        <div class="level"><div class="num" style="background:var(--teal)">1</div><h3>Vault Warm-Up</h3><p>One die, a scrunchie bag, an apparatus spinner and the team-bus card deck. Favourable ÷ total.</p></div>
-        <div class="level"><div class="num" style="background:var(--indigo)">2</div><h3>Bars: Dice &amp; Cards</h3><p>Swing through the 36-square dice grid, face cards, and drawing two aces without replacement.</p></div>
-        <div class="level"><div class="num" style="background:var(--coral)">3</div><h3>Beam: Counting Balance</h3><p>Leotard outfits, locker codes, team high-fives and lineup choices — multiply, then choose. No wobbles.</p></div>
-        <div class="level"><div class="num" style="background:#b26a00">4</div><h3>Floor Final</h3><p>The all-around test: combination probability, the complement trick, and prime dice sums. Stick it!</p></div>
+      <div class="panel">
+        <h3>Math this week (Mon–Sun)</h3>
+        <div class="weekstrip" id="mathWeek" aria-label="Math game this week"></div>
       </div>
     </div>
 
@@ -954,8 +952,6 @@ nav .tab{flex:1 1 auto;text-align:center}
             <h3 style="font-size:23px">Today's checklist</h3>
             <p id="resultWallet" style="color:var(--muted);font-weight:800;line-height:1.6;margin:8px 0 0"></p>
             <div id="resultTrail" class="trail" aria-label="Completed meet trail"></div>
-            <h3 style="margin-top:18px;font-size:19px">Badges</h3>
-            <div id="resultBadges" class="badgeshelf"></div>
           </div>
         </div>
       </div>
@@ -6222,6 +6218,18 @@ function weeklyTopicIndexFor(date){
   return ((weeks%WEEKLY_TOPICS.length)+WEEKLY_TOPICS.length)%WEEKLY_TOPICS.length;
 }
 function weeklyTopicIndex(){return weeklyTopicIndexFor(new Date());}
+function renderMathWeek(){
+  var wk=document.getElementById("mathWeek");if(!wk)return;
+  var mon=mondayOf(new Date()),tk=todayKey(),html="";
+  for(var i=0;i<7;i++){
+    var date=addDays(mon,i),k=keyFromDate(date),rec=(typeof cashState!=="undefined"&&cashState.days)?cashState.days[k]:null;
+    var done=rec&&rec.probDone;
+    html+='<div class="weekday'+(done?" earned":"")+(k===tk?" today":"")+'"><span class="wd-name">'+DAY_SHORT[i]+'</span>'+
+      '<span class="wd-date">'+date.getDate()+'</span>'+
+      '<span class="wd-state">'+(done?"✓ done":"·")+"</span></div>";
+  }
+  wk.innerHTML=html;
+}
 function renderMonthTopics(){
   var el=document.getElementById("monthTopics");if(!el)return;
   var now=new Date();var start=new Date(2027,0,1);if(now<start)now=start;var month=now.getMonth(),year=now.getFullYear();
@@ -6244,7 +6252,7 @@ function applyWeeklyTopicLabels(){
   var name=weeklyTopicName();
   var eyebrow=document.getElementById("weeklyTopicEyebrow");
   if(eyebrow)eyebrow.textContent="LEVEL 6 GYMNASTICS · THIS WEEK: "+name.toUpperCase()+" · DAILY 50¢";
-  renderMonthTopics();
+  renderMonthTopics();renderMathWeek();
   var tab=document.getElementById("questTab");
   if(tab)tab.textContent="Daily Math Game";
 }
