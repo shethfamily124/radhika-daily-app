@@ -3608,7 +3608,7 @@ function normalizeWish(r){
     img:String(r.img||""),
     alt:String(r.alt||name),
     note:String(r.note||""),
-    payWith:(r.payWith==="cash"||r.payWith==="gift")?r.payWith:"either",
+    payWith:(r.payWith==="cash"||r.payWith==="gift"||String(r.payWith||"").indexOf("gift:")===0)?String(r.payWith):"either",
     cta:String(r.cta||"View item"),
     priceCheckedAt:/^\d{4}-\d{2}-\d{2}$/.test(r.priceCheckedAt||"")?r.priceCheckedAt:"",
     product:(r.product&&typeof r.product==="object")?r.product:null
@@ -3672,6 +3672,26 @@ function wishTiming(cents){
     daysLeft:ready?0:Math.ceil((cents-saved)/50)
   };
 }
+function wishPayInfo(r){
+  var pw=String((r&&r.payWith)||"either");
+  if(pw.indexOf("gift:")===0){
+    var card=giftCardById(pw.slice(5));
+    if(card)return{isGift:true,card:card,balance:card.balanceCents,label:"Pay: "+card.store+" gift card",kind:card.store+" gift card"};
+    return{isGift:true,card:null,balance:0,label:"Pay: gift card (deleted)",kind:"gift card"};
+  }
+  if(pw==="gift")return{isGift:true,card:null,balance:giftCardsTotalCents(),label:"Pay: gift card",kind:"gift cards"};
+  if(pw==="cash")return{isGift:false,card:null,balance:savedAvailableCents(),label:"Pay: cash saved",kind:"cash saved"};
+  return{isGift:false,card:null,balance:savedAvailableCents(),label:"Pay: either",kind:"cash saved"};
+}
+function payWithOptionsHTML(selected){
+  var html='<option value="either"'+(selected==="either"?" selected":"")+'>Either — decide later</option>'+
+    '<option value="cash"'+(selected==="cash"?" selected":"")+'>Cash saved</option>';
+  loadGiftCards().cards.forEach(function(c){
+    var v="gift:"+c.id;
+    html+='<option value="'+escHTML(v)+'"'+(selected===v?" selected":"")+'>'+escHTML(c.store)+' gift card ('+money(c.balanceCents)+' left)</option>';
+  });
+  return html;
+}
 function renderProductRewards(){
   var el=$("productRewards"); if(!el)return;
   var items=loadWishlist();
@@ -3693,9 +3713,9 @@ function renderProductRewards(){
   }
   el.innerHTML=items.map(function(r,i){
     var t=wishTiming(r.priceCents);
-    var giftTotal=giftCardsTotalCents();
-    var payLabel=r.payWith==="gift"?"Pay: gift card":r.payWith==="cash"?"Pay: cash saved":"Pay: either";
-    var cardReady=r.payWith==="gift"?giftTotal>=r.priceCents:t.ready;
+    var pay=wishPayInfo(r),giftTotal=pay.balance;
+    var payLabel=pay.label;
+    var cardReady=pay.isGift?giftTotal>=r.priceCents:t.ready;
     var tier=wishTier(r.priceCents);
     var priceText=r.priceLabel||money(r.priceCents);
     var targetNote=(r.priceLabel&&r.priceLabel.charAt(0)!=="$")
@@ -3707,17 +3727,17 @@ function renderProductRewards(){
         (r.img?'<img src="'+escHTML(r.img)+'" alt="'+escHTML(r.alt)+'" loading="lazy" data-wish-thumb="1" />':"")+
         '<span class="thumbph" aria-hidden="true">'+initial+"</span></span>"+
       '<span class="tierrow"><span class="tierpill '+tier.cls+'">'+tier.label+'</span>'+
-        '<span class="paypill '+r.payWith+'">'+payLabel+'</span>'+
+        '<span class="paypill '+(pay.isGift?"gift":r.payWith)+'">'+escHTML(payLabel)+'</span>'+
         '<span class="pricepill">'+escHTML(priceText)+"</span></span>"+
       "<h3>"+escHTML(r.name)+"</h3>"+
       (r.note?'<p class="pnote">'+escHTML(r.note)+"</p>":"")+
       '<span class="starsneeded">'+targetNote+"</span>"+
-      '<span class="pnote">Saving time from now: <b>'+((r.payWith==="gift"?giftTotal:saved)>=r.priceCents?"covered now — 0 days to go":wishWeeksText(Math.ceil((r.priceCents-(r.payWith==="gift"?giftTotal:saved))/50))+" to go")+'</b> at 50¢/day ('+Math.max(0,Math.ceil((r.priceCents-(r.payWith==="gift"?giftTotal:saved))/50))+" perfect days from the "+money(r.payWith==="gift"?giftTotal:saved)+" you have now)</span>"+
+      '<span class="pnote">Saving time from now: <b>'+((pay.isGift?giftTotal:saved)>=r.priceCents?"covered now — 0 days to go":wishWeeksText(Math.ceil((r.priceCents-(pay.isGift?giftTotal:saved))/50))+" to go")+'</b> at 50¢/day ('+Math.max(0,Math.ceil((r.priceCents-(pay.isGift?giftTotal:saved))/50))+" perfect days from the "+money(pay.isGift?giftTotal:saved)+" you have now)</span>"+
       '<span class="treatbar" role="progressbar" aria-label="Saved toward '+escHTML(r.name)+'" aria-valuemin="0" aria-valuemax="'+r.priceCents+'" aria-valuenow="'+Math.min(saved,r.priceCents)+'"><i style="width:'+t.pct+'%"></i></span>'+
-      '<span class="pnote">'+(r.payWith==="gift"
+      '<span class="pnote">'+(pay.isGift
         ?(giftTotal>=r.priceCents
-          ?"✓ Your gift cards ("+money(giftTotal)+" total, separate from cash) cover it — tap Bought it to record the gift-card spend!"
-          :"Gift cards total "+money(giftTotal)+" of "+money(r.priceCents)+" · "+money(r.priceCents-giftTotal)+" to go on gift cards (cash saved "+money(saved)+" stays separate)")
+          ?"✓ Your "+escHTML(pay.kind)+" ("+money(giftTotal)+", separate from cash) covers it — tap Bought it to record the gift-card spend!"
+          :escHTML(pay.kind)+" has "+money(giftTotal)+" of "+money(r.priceCents)+" · "+money(r.priceCents-giftTotal)+" to go (cash saved "+money(saved)+" stays separate)")
         :(t.ready
           ?"✓ Cash saved covers it — tap Bought it when you buy it!"
           :"Cash saved "+money(saved)+" of "+money(r.priceCents)+" · "+money(r.priceCents-saved)+" to go · <b>"+wishWeeksText(t.daysLeft)+" to go</b> from your current saved balance ("+t.daysLeft+" more perfect day"+(t.daysLeft===1?"":"s")+")"))+"</span>"+
@@ -3725,6 +3745,7 @@ function renderProductRewards(){
       (r.url
         ?'<a class="wishlink" href="'+escHTML(r.url)+'" target="_blank" rel="noopener" data-product="'+escHTML(r.id)+'">'+escHTML(r.cta||"View item")+" ↗</a>"
         :'<span class="pnote">No link yet — tap Edit to add one.</span>')+
+      '<label style="display:block;font-weight:900;margin-top:10px">Pay with <select data-wish-pay="'+escHTML(r.id)+'" style="font:inherit;font-weight:900;padding:8px;border-radius:12px;border:2px solid var(--line);background:rgba(255,255,255,.55)">'+payWithOptionsHTML(r.payWith)+'</select></label>'+
       '<span class="wishactions">'+
         '<button type="button" class="wishbtn edit" data-wish-edit="'+escHTML(r.id)+'">✎ Edit</button>'+
         '<button type="button" class="wishbtn move" data-wish-move="-1" data-wish-id="'+escHTML(r.id)+'" '+(i===0?"disabled":"")+' aria-label="Move '+escHTML(r.name)+' up">↑</button>'+
@@ -3744,6 +3765,13 @@ function renderProductRewards(){
   el.querySelectorAll("[data-wish-edit]").forEach(function(b){
     b.addEventListener("click",function(){openWishEditor(b.getAttribute("data-wish-edit"));});
   });
+  el.querySelectorAll("[data-wish-pay]").forEach(function(sel){
+    sel.addEventListener("change",function(){
+      var item=loadWishlist().filter(function(x){return x.id===sel.getAttribute("data-wish-pay");})[0];
+      if(!item)return;item.payWith=sel.value;saveWishlist();renderCashAll();
+      toast("<b>"+escHTML(item.name)+"</b> will be paid with <b>"+escHTML(wishPayInfo(item).kind)+"</b>.");
+    });
+  });
   el.querySelectorAll("[data-wish-move]").forEach(function(b){
     b.addEventListener("click",function(){
       moveWishItem(b.getAttribute("data-wish-id"),+b.getAttribute("data-wish-move"));
@@ -3755,7 +3783,7 @@ function renderProductRewards(){
   el.querySelectorAll("[data-wish-bought]").forEach(function(b){
     b.addEventListener("click",function(){
       var r=loadWishlist().filter(function(x){return x.id===b.getAttribute("data-wish-bought");})[0];
-      if(r&&r.payWith==="gift")openGiftSpendForWishlist(r.id);
+      if(r&&wishPayInfo(r).isGift)openGiftSpendForWishlist(r.id);
       else openSpendForWishlist(b.getAttribute("data-wish-bought"));
     });
   });
@@ -3869,7 +3897,7 @@ function renderWishPreview(){
   if(v.priceCents){
     var t=wishTiming(v.priceCents);
     html+="<b>"+escHTML(name)+"</b> · "+money(v.priceCents)+" · "+wishTier(v.priceCents).label+
-      " · pay with <b>"+(v.payWith==="gift"?"gift card":v.payWith==="cash"?"cash saved":"either")+"</b><br>"+
+      " · pay with <b>"+escHTML(wishPayInfo(v).kind)+"</b><br>"+
       "Saving time from now: <b>"+(t.ready?"covered now — 0 days to go":wishWeeksText(t.daysLeft)+" to go")+"</b> at 50¢/day ("+t.daysLeft+" perfect days from the "+money(savedAvailableCents())+" you have now).<br>"+
       (t.ready
         ?"✓ You have already saved <b>"+money(t.saved)+"</b> — enough for this!"
@@ -3893,7 +3921,7 @@ function openWishEditor(id){
   /* Local asset thumbnails are not URLs she can edit; only show real URLs. */
   $("wishImg").value=(r&&(validHttpUrl(r.img)||String(r.img||"").indexOf("data:image/")===0))?r.img:"";
   $("wishNote").value=r?r.note:"";
-  if($("wishPayWith"))$("wishPayWith").value=r?r.payWith:"either";
+  if($("wishPayWith")){$("wishPayWith").innerHTML=payWithOptionsHTML(r?r.payWith:"either");$("wishPayWith").value=r?r.payWith:"either";}
   ["wishName","wishPrice","wishLink","wishImg","wishNote"].forEach(function(fid){
     $(fid).removeAttribute("aria-invalid");
   });
@@ -4768,7 +4796,7 @@ function refreshGiftSelects(){
     wishSel.innerHTML='<option value="">Not a wishlist item</option>'+
       loadWishlist().map(function(r){
         return '<option value="'+escHTML(r.id)+'">'+escHTML(r.name)+" ("+money(r.priceCents)+
-          (r.payWith==="gift"?" · pay: gift card":"")+")</option>";
+          (wishPayInfo(r).isGift?" · pay: "+wishPayInfo(r).kind:"")+")</option>";
       }).join("");
     if(prevWish&&wishSel.querySelector('option[value="'+prevWish.replace(/"/g,"")+'"]'))wishSel.value=prevWish;
   }
@@ -5000,7 +5028,7 @@ function openGiftSpendForWishlist(id){
   if(!r)return;
   renderCashAll();
   showView("giftcards");
-  openGiftSpendEditor({what:r.name,amountCents:r.priceCents,wishId:r.id});
+  var pay=wishPayInfo(r);openGiftSpendEditor({what:r.name,amountCents:r.priceCents,wishId:r.id,cardId:pay.card?pay.card.id:undefined});
 }
 function submitGiftSpend(ev){
   ev.preventDefault();
@@ -5636,8 +5664,8 @@ function initArcade(){
   if(goalEl){
     var items=loadWishlist(),saved=savedAvailableCents(),gift=giftCardsTotalCents();
     var goals=items.map(function(r){
-      var have=r.payWith==="gift"?gift:saved;
-      return{name:r.name,have:Math.min(have,r.priceCents),price:r.priceCents,left:Math.max(0,r.priceCents-have),kind:r.payWith==="gift"?"gift cards":"cash saved"};
+      var pay=wishPayInfo(r),have=pay.balance;
+      return{name:r.name,have:Math.min(have,r.priceCents),price:r.priceCents,left:Math.max(0,r.priceCents-have),kind:pay.kind};
     }).sort(function(a,b){return a.left-b.left;});
     if(!goals.length){
       goalEl.innerHTML='<p style="color:var(--muted);font-weight:800;line-height:1.6">Add wishlist items and each one will get its own countdown ring here.</p>';
