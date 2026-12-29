@@ -3608,7 +3608,7 @@ function normalizeWish(r){
     img:String(r.img||""),
     alt:String(r.alt||name),
     note:String(r.note||""),
-    payWith:(r.payWith==="cash"||r.payWith==="gift"||String(r.payWith||"").indexOf("gift:")===0)?String(r.payWith):"either",
+    payWith:(r.payWith==="cash"||r.payWith==="gift"||String(r.payWith||"").indexOf("gift:")===0||String(r.payWith||"").indexOf("both:")===0)?String(r.payWith):"either",
     cta:String(r.cta||"View item"),
     priceCheckedAt:/^\d{4}-\d{2}-\d{2}$/.test(r.priceCheckedAt||"")?r.priceCheckedAt:"",
     product:(r.product&&typeof r.product==="object")?r.product:null
@@ -3674,6 +3674,11 @@ function wishTiming(cents){
 }
 function wishPayInfo(r){
   var pw=String((r&&r.payWith)||"either");
+  if(pw.indexOf("both:")===0){
+    var bcard=giftCardById(pw.slice(5));
+    if(bcard)return{isGift:true,isBoth:true,card:bcard,balance:bcard.balanceCents+savedAvailableCents(),label:"Pay: "+bcard.store+" gift card + cash",kind:bcard.store+" gift card + cash"};
+    return{isGift:true,isBoth:true,card:null,balance:savedAvailableCents(),label:"Pay: gift card + cash",kind:"gift card + cash"};
+  }
   if(pw.indexOf("gift:")===0){
     var card=giftCardById(pw.slice(5));
     if(card)return{isGift:true,card:card,balance:card.balanceCents,label:"Pay: "+card.store+" gift card",kind:card.store+" gift card"};
@@ -3688,6 +3693,8 @@ function payWithOptionsHTML(selected){
   loadGiftCards().cards.forEach(function(c){
     var v="gift:"+c.id;
     html+='<option value="'+escHTML(v)+'"'+(selected===v?" selected":"")+'>'+escHTML(c.store)+' gift card ('+money(c.balanceCents)+' left)</option>';
+    var bv="both:"+c.id;
+    html+='<option value="'+escHTML(bv)+'"'+(selected===bv?" selected":"")+'>Both — '+escHTML(c.store)+' gift card + cash</option>';
   });
   return html;
 }
@@ -5027,7 +5034,7 @@ function openGiftSpendForWishlist(id){
   if(!r)return;
   renderCashAll();
   showView("giftcards");
-  var pay=wishPayInfo(r);openGiftSpendEditor({what:r.name,amountCents:r.priceCents,wishId:r.id,cardId:pay.card?pay.card.id:undefined});
+  var pay=wishPayInfo(r);openGiftSpendEditor({what:r.name,amountCents:pay.isBoth&&pay.card?Math.min(pay.card.balanceCents,r.priceCents):r.priceCents,wishId:r.id,cardId:pay.card?pay.card.id:undefined});
 }
 function submitGiftSpend(ev){
   ev.preventDefault();
@@ -5060,13 +5067,20 @@ function submitGiftSpend(ev){
     what:what,date:date,wishId:wishItem?wishItem.id:null,
     wishItem:wishItem?JSON.parse(JSON.stringify(wishItem)):null
   });
-  if(wishItem){
+  var splitCash=wishItem&&wishPayInfo(wishItem).isBoth?Math.max(0,wishItem.priceCents-amount):0;
+  if(wishItem&&!splitCash){
     wishlistItems=loadWishlist().filter(function(x){return x.id!==wishItem.id;});
     saveWishlist();
   }
   saveGiftCards();
   $("giftSpendEditor").classList.add("hidden");
   renderCashAll();
+  if(splitCash){
+    showView("jars");
+    openSpendEditor({what:wishItem.name+" (cash part)",amountCents:splitCash,wishId:wishItem.id});
+    toast("Gift card part done — now record the <b>"+money(splitCash)+"</b> cash part.");
+    return;
+  }
   toast("Spent <b>"+money(amount)+"</b> from your <b>"+escHTML(card.store)+"</b> gift card on "+escHTML(what)+
     (wishItem?" — wishlist item marked <b>bought</b>":"")+
     ". Card balance: <b>"+money(card.balanceCents)+"</b>. Cash saved is still <b>"+money(savedAvailableCents())+"</b>.");
