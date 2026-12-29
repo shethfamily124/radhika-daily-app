@@ -5734,7 +5734,7 @@ function renderToday(){
   var bestEverScore=15; /* Radhika's perfect-game best */
   Object.keys(cashState.days||{}).forEach(function(k){bestEverScore=Math.max(bestEverScore,cashState.days[k].probScore||0);});
   var probDetail=d.probDone
-    ?"Done ✓ · today's best score "+d.probScore+" · best ever "+bestEverScore+" · "+d.probCorrect+"/10 correct"+(d.probPerfect?" · PERFECT GAME ★":"")+" · finishing is what counts, any score"
+    ?"Done ✓ · best score "+bestEverScore+" · "+d.probCorrect+"/10 correct"+(d.probPerfect?" · PERFECT GAME ★":"")+" · finishing is what counts, any score"
     :"10 questions, fresh numbers every time. Finishing counts — your score is just for bragging rights.";
   var drillDetail="At home · "+theme.short+" · "+drillsForDate(now).map(function(x){return x.categoryLabel+": "+x.title;}).join(" · ");
   el.innerHTML=
