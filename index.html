@@ -5731,14 +5731,16 @@ function renderToday(){
       ?"<b>All 4 done — 50¢ earned today!</b> It gets paid on Sunday ("+fmtShort(paydayDate())+"). Owed so far: <b>"+money(Math.max(0,owedCents()))+"</b>."
       :"<b>"+count+" of 4 done.</b> Still to go: "+missingLabels(d).join(", ")+". Finish all 4 to earn today's <b>50¢</b>.";
   }
+  var bestEverScore=15; /* Radhika's perfect-game best */
+  Object.keys(cashState.days||{}).forEach(function(k){bestEverScore=Math.max(bestEverScore,cashState.days[k].probScore||0);});
   var probDetail=d.probDone
-    ?"Done ✓ · best score "+d.probScore+" · "+d.probCorrect+"/10 correct"+(d.probPerfect?" · PERFECT GAME ★":"")+" · finishing is what counts, any score"
+    ?"Done ✓ · today's best score "+d.probScore+" · best ever "+bestEverScore+" · "+d.probCorrect+"/10 correct"+(d.probPerfect?" · PERFECT GAME ★":"")+" · finishing is what counts, any score"
     :"10 questions, fresh numbers every time. Finishing counts — your score is just for bragging rights.";
   var drillDetail="At home · "+theme.short+" · "+drillsForDate(now).map(function(x){return x.categoryLabel+": "+x.title;}).join(" · ");
   el.innerHTML=
     '<div class="checkitem'+(p.prob?" done":"")+'">'+
       '<span class="checkmark" aria-hidden="true">'+(p.prob?"✓":"1")+'</span>'+
-      '<span class="checktext"><b>Probability game — '+(p.prob?"done ✓":"left to do")+'</b><small>'+probDetail+"</small></span>"+
+      '<span class="checktext"><b>Daily Math Game — '+(p.prob?"done ✓":"left to do")+'</b><small>'+probDetail+"</small></span>"+
       '<span class="checkactions"><button class="checkbtn" id="todayProbBtn">'+(p.prob?"Play again":"Play")+"</button>"+
       (p.prob?'<button class="undobtn" id="todayProbUndo">Undo</button>':"")+"</span></div>"+
     '<div class="checkitem'+(p.drills?" done":"")+'">'+
