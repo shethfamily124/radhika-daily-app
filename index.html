@@ -2467,8 +2467,8 @@ function confetti(){
 
 /* ---------------- navigation ---------------- */
 function showView(name){
-  ["today","quest","games","drills","brush","wishlist","jars","giftcards","cash","lab","toolbox"].forEach(function(v){
-    $("view-"+v).classList.toggle("hidden",v!==name);
+  ["today","quest","drills","brush","wishlist","jars","giftcards","cash","lab","toolbox"].forEach(function(v){
+    var sec=$("view-"+v);if(sec)sec.classList.toggle("hidden",v!==name);
   });
   document.querySelectorAll("nav .tab").forEach(function(t){
     t.setAttribute("aria-selected",t.getAttribute("data-view")===name?"true":"false");
