@@ -3680,12 +3680,11 @@ function wishPayInfo(r){
     return{isGift:true,card:null,balance:0,label:"Pay: gift card (deleted)",kind:"gift card"};
   }
   if(pw==="gift")return{isGift:true,card:null,balance:giftCardsTotalCents(),label:"Pay: gift card",kind:"gift cards"};
-  if(pw==="cash")return{isGift:false,card:null,balance:savedAvailableCents(),label:"Pay: cash saved",kind:"cash saved"};
-  return{isGift:false,card:null,balance:savedAvailableCents(),label:"Pay: either",kind:"cash saved"};
+  if(pw==="cash")return{isGift:false,card:null,balance:savedAvailableCents(),label:"Pay: cash",kind:"cash"};
+  return{isGift:false,card:null,balance:savedAvailableCents(),label:"Pay: cash",kind:"cash"};
 }
 function payWithOptionsHTML(selected){
-  var html='<option value="either"'+(selected==="either"?" selected":"")+'>Either — decide later</option>'+
-    '<option value="cash"'+(selected==="cash"?" selected":"")+'>Cash saved</option>';
+  var html='<option value="cash"'+((selected==="cash"||selected==="either")?" selected":"")+'>Cash</option>';
   loadGiftCards().cards.forEach(function(c){
     var v="gift:"+c.id;
     html+='<option value="'+escHTML(v)+'"'+(selected===v?" selected":"")+'>'+escHTML(c.store)+' gift card ('+money(c.balanceCents)+' left)</option>';
