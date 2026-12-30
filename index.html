@@ -5535,10 +5535,16 @@ function renderFunPanel(){
   var freezeTarget=missedYesterday?yesterdayKey:todayKey();
   if($("funStatus"))$("funStatus").innerHTML="Streak freezes available: <b>"+freezes+"</b> · earn another every 7 perfect days. A freeze saves your streak on a sick/busy day, but does not earn 50¢. Missed yesterday? Use a freeze today to save it, like Duolingo."+(frozenToday?"<br><b>Streak freeze used today.</b>":"")+(missedYesterday&&freezes>0?"<br><b>Yesterday was missed — a freeze can still save your streak.</b>":"");
   if(freezeBtn){
-    freezeBtn.disabled=freezes<=0||(missedYesterday?false:(frozenToday||dayQualifies(dayRecord(todayKey()))));
-    freezeBtn.textContent=missedYesterday?"Use streak freeze for yesterday ("+freezes+" left)":frozenToday?"Streak freeze used today":"Use streak freeze ("+freezes+" left)";
+    freezeBtn.disabled=!missedYesterday&&!frozenToday;
+    freezeBtn.textContent=missedYesterday?"Use streak freeze for yesterday ("+freezes+" left)":frozenToday?"Undo streak freeze (clicked by accident)":"Streak freeze ("+freezes+" left) — only if you miss a day";
     freezeBtn.onclick=function(){
-      if(streakFreezesAvailable()<=0)return;
+      if(frozenToday&&!missedYesterday){
+        var st=streakFreezeState();st.used=(st.used||[]).filter(function(k){return k!==todayKey();});
+        try{window.localStorage.setItem("radhika-streak-freezes-v1",JSON.stringify(st));}catch(e){}
+        toast("Streak freeze undone — back in your pocket.");
+        renderCashAll();return;
+      }
+      if(!missedYesterday||streakFreezesAvailable()<=0)return;
       var state=streakFreezeState();state.used=state.used||[];
       if(state.used.indexOf(freezeTarget)<0)state.used.push(freezeTarget);
       try{window.localStorage.setItem("radhika-streak-freezes-v1",JSON.stringify(state));}catch(e){}
