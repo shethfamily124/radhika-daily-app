@@ -3489,7 +3489,18 @@ function perfectDayCount(){
   return Object.keys(cashState.days).filter(function(k){return dayQualifies(cashState.days[k]);}).length;
 }
 function streakFreezesAvailable(){
-  var used=(streakFreezeState().used||[]).length;
+  try{
+    if(!window.localStorage.getItem("radhika-freeze-refund-2026-12-29")){
+      var rst=streakFreezeState();
+      rst.used=(rst.used||[]).filter(function(k){return k!=="2026-12-29";});
+      window.localStorage.setItem("radhika-streak-freezes-v1",JSON.stringify(rst));
+      window.localStorage.setItem("radhika-freeze-refund-2026-12-29","done");
+    }
+  }catch(e){}
+  var st=streakFreezeState(),before=(st.used||[]).length;
+  st.used=(st.used||[]).filter(function(k){return !dayQualifies(dayRecord(k));});
+  if(st.used.length!==before){try{window.localStorage.setItem("radhika-streak-freezes-v1",JSON.stringify(st));}catch(e){}}
+  var used=st.used.length;
   return Math.max(0,1+Math.floor(perfectDayCount()/7)-used);
 }
 function currentStreak(){
@@ -5535,15 +5546,9 @@ function renderFunPanel(){
   var freezeTarget=missedYesterday?yesterdayKey:todayKey();
   if($("funStatus"))$("funStatus").innerHTML="Streak freezes available: <b>"+freezes+"</b> · earn another every 7 perfect days. A freeze saves your streak on a sick/busy day, but does not earn 50¢. Missed yesterday? Use a freeze today to save it, like Duolingo."+(frozenToday?"<br><b>Streak freeze used today.</b>":"")+(missedYesterday&&freezes>0?"<br><b>Yesterday was missed — a freeze can still save your streak.</b>":"");
   if(freezeBtn){
-    freezeBtn.disabled=!missedYesterday&&!frozenToday;
-    freezeBtn.textContent=missedYesterday?"Use streak freeze for yesterday ("+freezes+" left)":frozenToday?"Undo streak freeze (clicked by accident)":"Streak freeze ("+freezes+" left) — only if you miss a day";
+    freezeBtn.disabled=!missedYesterday||freezes<=0;
+    freezeBtn.textContent=missedYesterday?"Use streak freeze for yesterday ("+freezes+" left)":"Streak freeze ("+freezes+" left) — only if you miss a day";
     freezeBtn.onclick=function(){
-      if(frozenToday&&!missedYesterday){
-        var st=streakFreezeState();st.used=(st.used||[]).filter(function(k){return k!==todayKey();});
-        try{window.localStorage.setItem("radhika-streak-freezes-v1",JSON.stringify(st));}catch(e){}
-        toast("Streak freeze undone — back in your pocket.");
-        renderCashAll();return;
-      }
       if(!missedYesterday||streakFreezesAvailable()<=0)return;
       var state=streakFreezeState();state.used=state.used||[];
       if(state.used.indexOf(freezeTarget)<0)state.used.push(freezeTarget);
